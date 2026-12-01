@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>DockWatch · Supervision et agents IA</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      color: #20243a;
+      background: #f5f6fb;
+      --ink: #20243a;
+      --muted: #788096;
+      --line: #e7e9f1;
+      --accent: #6258e8;
+      --accent-hover: #5146d5;
+      --accent-soft: #f0efff;
+      --green: #148462;
+      --green-soft: #e6f5ee;
+      --amber: #9a6b0d;
+      --amber-soft: #fff4d8;
+      --red: #bd4d59;
+      --red-soft: #fff0f1;
+      --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; min-width:320px; background:radial-gradient(ellipse at 50% -20%, #ecebff 0, transparent 42%), #f5f6fb; }
+    header { position:relative; overflow:hidden; color:#f7f7ff; background:linear-gradient(112deg,#15182c 0%,#1d2240 62%,#29275a 100%); padding:18px max(24px,calc((100vw - 1440px)/2)); border-bottom:1px solid #ffffff16; }
+    header::after { content:""; position:absolute; width:380px; height:220px; right:8%; top:-150px; border-radius:50%; background:#8074ff55; filter:blur(70px); pointer-events:none; }
+    .topline { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:20px; max-width:1440px; margin:0 auto; }
+    h1 { margin:0; font-size:1.18rem; font-weight:760; letter-spacing:-.035em; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { display:grid; place-items:center; width:42px; height:42px; border:1px solid #ffffff28; border-radius:14px; background:linear-gradient(145deg,#8076ff,#5a51d4); color:#fff; box-shadow:0 8px 22px #5146d555; }
+    .brand-mark svg { width:21px; height:21px; }
+    .subtitle { margin:4px 0 0; color:#b9bfd4; font-size:.8rem; }
+    main { width:min(1440px,100%); margin:0 auto; padding:28px 28px 56px; }
+    .page-intro { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:21px; }
+    .eyebrow { margin:0 0 7px; color:var(--accent); font-size:.68rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .page-intro h2 { margin:0; color:#1c2035; font-size:clamp(1.55rem,2.4vw,2.1rem); line-height:1.1; letter-spacing:-.05em; }
+    .page-intro p:not(.eyebrow) { margin:8px 0 0; color:var(--muted); font-size:.9rem; }
+    .live-indicator { display:inline-flex; align-items:center; gap:9px; padding:9px 12px; border:1px solid var(--line); border-radius:999px; background:#ffffffc9; color:#646d83; font-size:.76rem; font-weight:650; white-space:nowrap; }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:#21a778; box-shadow:0 0 0 4px #21a77820; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; }
+    .badge { display:inline-flex; align-items:center; gap:7px; border:1px solid transparent; border-radius:999px; padding:6px 10px; font-size:.72rem; font-weight:730; line-height:1.2; background:#eef0f6; color:#5f687d; }
+    .badge::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.72; }
+    .badge.good { background:var(--green-soft); color:#187453; }
+    .badge.warn { background:var(--amber-soft); color:var(--amber); }
+    .badge.bad { background:var(--red-soft); color:#a73543; }
+    .badge.dark { border-color:#ffffff21; background:#ffffff12; color:#f1f1ff; }
+    .grid { display:grid; gap:18px; }
+    .overview { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(330px,.8fr); align-items:start; gap:18px; }
+    .infrastructure-stack { display:grid; gap:18px; min-width:0; }
+    .assistant-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); align-items:start; gap:18px; margin-top:18px; }
+    .card { min-width:0; padding:21px; border:1px solid #e8eaf2; border-radius:17px; background:var(--surface); box-shadow:0 8px 26px #25294a08,0 1px 2px #25294a05; }
+    .card h2 { margin:0; color:#232840; font-size:1rem; font-weight:760; letter-spacing:-.025em; }
+    .card-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:17px; }
+    .metric-card { min-height:126px; padding:16px 17px; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+    .metric-card:hover { transform:translateY(-2px); border-color:#d9d9f5; box-shadow:0 12px 30px #25294a10; }
+    .metric-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .metric-label { color:#8990a3; font-size:.65rem; font-weight:800; letter-spacing:.105em; text-transform:uppercase; }
+    .metric-icon { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:10px; background:var(--accent-soft); color:var(--accent); }
+    .metric-icon svg { width:16px; height:16px; }
+    .metric-card:nth-child(1) .metric-icon { background:#e9f7f0; color:#18805e; }
+    .metric-card:nth-child(2) .metric-icon { background:#f1efff; color:#6258e8; }
+    .metric-card:nth-child(3) .metric-icon { background:#edf3ff; color:#4370c9; }
+    .metric-card:nth-child(4) .metric-icon { background:#fff4e7; color:#b46b19; }
+    .metric-card:nth-child(5) .metric-icon { background:#fceef1; color:#b34c65; }
+    .metric-value { overflow:hidden; margin-top:11px; color:#252a42; font-size:1.12rem; font-weight:780; letter-spacing:-.035em; text-overflow:ellipsis; white-space:nowrap; }
+    .metric-card .muted { overflow:hidden; margin-top:3px; text-overflow:ellipsis; white-space:nowrap; }
+    .muted { color:var(--muted); font-size:.77rem; line-height:1.5; }
+    .notice { margin:12px 0 0; padding:12px 14px; border:1px solid #f0d99c; border-radius:11px; background:#fff7e2; color:#775510; font-size:.83rem; line-height:1.5; }
+    .notice.error { border-color:#f1cbd0; background:var(--red-soft); color:#9c3441; }
+    .notice.simulated { border-color:#e8c66c; background:#fff2cf; color:#76520c; font-weight:700; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:15px; }
+    label { display:block; margin-bottom:6px; color:#4e566e; font-size:.78rem; font-weight:720; }
+    select,button { font:inherit; border-radius:10px; }
+    select { width:100%; min-width:0; max-width:100%; padding:10px 12px; border:1px solid #dfe2eb; background:#fff; color:var(--ink); }
+    button { padding:9px 13px; border:1px solid #dfe2eb; background:#fff; color:#3e455d; cursor:pointer; font-size:.8rem; font-weight:730; transition:background .16s,border-color .16s,transform .16s,box-shadow .16s; }
+    button:hover { border-color:#c5c6e8; background:#f8f8ff; transform:translateY(-1px); }
+    button.primary { border-color:var(--accent); background:var(--accent); color:#fff; box-shadow:0 5px 14px #6258e833; }
+    button.primary:hover { border-color:var(--accent-hover); background:var(--accent-hover); box-shadow:0 7px 18px #6258e844; }
+    button.danger { border-color:#b33d4b; background:#b33d4b; color:#fff; }
+    button.danger:hover { background:#982f3c; }
+    button:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+    button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid #8178f766; outline-offset:2px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:separate; border-spacing:0; font-size:.8rem; }
+    th,td { padding:12px 11px; border-bottom:1px solid #eff0f5; text-align:left; white-space:nowrap; }
+    th { color:#9096a8; font-size:.64rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    tbody tr { transition:background .15s ease; }
+    tbody tr:hover { background:#fafaff; }
+    tbody tr:last-child td { border-bottom:0; }
+    td.name { color:#30364e; font-weight:720; }
+    .diagram-scroll { overflow-x:auto; border:1px solid #f0f1f6; border-radius:13px; background:linear-gradient(180deg,#fbfbff,#f8f9fc); }
+    #infra-diagram { display:block; width:100%; min-width:680px; height:auto; }
+    .diagram-empty { margin:8px 0 0; }
+    .diagram-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+    .list { display:grid; gap:8px; max-height:350px; overflow:auto; padding-right:3px; }
+    .incident { padding:13px 14px; border:1px solid #eceef4; border-radius:12px; background:#fff; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
+    .incident:hover,.incident.selected { transform:translateX(2px); border-color:#c9c4ff; background:#faf9ff; }
+    .incident-title { color:#343a52; font-size:.83rem; font-weight:740; }
+    .incident-meta { margin-top:5px; color:#8790a4; font-size:.71rem; }
+    .detail { margin-top:15px; padding-top:14px; border-top:1px solid #eff0f5; }
+    .detail h3 { margin:14px 0 6px; color:#343a52; font-size:.84rem; font-weight:760; }
+    .detail p { margin:6px 0; color:#626b80; font-size:.79rem; line-height:1.55; }
+    .detail ul { margin:6px 0 0; padding-left:19px; color:#626b80; font-size:.79rem; }
+    .detail li { margin:5px 0; line-height:1.45; }
+    .timeline { display:grid; gap:0; margin-top:12px; }
+    .timeline-item { display:grid; grid-template-columns:140px 1fr; gap:12px; padding:10px 0; border-top:1px solid #eff0f5; color:#586177; font-size:.75rem; line-height:1.45; }
+    .timeline-time { color:#9299aa; }
+    .empty { padding:11px 0; color:#8991a4; font-size:.8rem; }
+    textarea,input { width:100%; padding:11px 13px; border:1px solid #dfe2eb; border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:.84rem; }
+    textarea { min-height:122px; resize:vertical; line-height:1.55; }
+    input[type="password"] { min-width:0; }
+    .agent-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .agent-card { padding:14px; border:1px solid #eaebf2; border-radius:13px; background:linear-gradient(145deg,#fcfcff,#f9f9fd); }
+    .profile-panel { display:grid; gap:12px; margin:14px 0; }
+    .profile-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; }
+    .profile-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .agent-card strong { color:#383e58; font-size:.82rem; }
+    .agent-events { display:grid; gap:7px; max-height:230px; overflow:auto; margin-top:13px; }
+    .agent-event { padding:9px 11px; border:1px solid #eaebf4; border-left:3px solid #7c70f0; border-radius:9px; background:#fafaff; color:#626a80; font-size:.74rem; overflow-wrap:anywhere; }
+    .agent-event.error { border-color:#f0d1d5; border-left-color:var(--red); background:#fff7f8; }
+    .chat-tabs { display:flex; gap:8px; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+    .chat-tab[aria-selected="true"] { border-color:#c9c4ff; background:var(--accent-soft); color:var(--accent); }
+    .chat-panel[hidden] { display:none; }
+    .chat-agent-banner { display:flex; align-items:center; gap:14px; margin:4px 0 14px; padding:11px 14px; border:1px solid #ececf4; border-radius:13px; background:linear-gradient(115deg,#fbfaff,#f7fbfa); }
+    .bot-avatar-mount { display:grid; place-items:center; width:64px; height:64px; flex:none; }
+    .chat-agent-copy h3 { margin:0 0 4px; color:#343a52; font-size:.9rem; }
+    .chat-agent-copy .form-help { margin:0; }
+    .chat-messages { display:grid; gap:10px; min-height:160px; max-height:420px; overflow:auto; margin:12px 0; padding:12px; border:1px solid #eff0f5; border-radius:12px; background:#fafbfe; }
+    .chat-message { max-width:92%; padding:11px 13px; border:1px solid #e8eaf2; border-radius:12px; background:#fff; color:#353b54; overflow-wrap:anywhere; }
+    .chat-message.user { justify-self:end; border-color:#dcd9ff; background:#f3f2ff; }
+    .chat-message strong { display:block; margin-bottom:5px; color:#555d75; font-size:.7rem; }
+    .chat-message p { margin:0; font-size:.83rem; line-height:1.6; white-space:pre-wrap; }
+    .chat-message .message-status { display:block; margin-top:6px; color:#9c3441; font-size:.7rem; }
+    .form-stack { display:grid; gap:11px; }
+    .form-help { margin:4px 0 0; color:#838ba0; font-size:.73rem; line-height:1.55; }
+    .two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .checkbox-row { display:flex; align-items:flex-start; gap:9px; color:#4e566e; font-size:.76rem; line-height:1.5; }
+    .checkbox-row input { width:auto; flex:none; margin:3px 0 0; }
+    .assistant-card { position:relative; overflow:hidden; }
+    .assistant-card::before { position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg,#7267f0,#b4adff 52%,#67c7ad); content:""; }
+    a { color:var(--accent); font-weight:700; text-decoration:none; }
+    a:hover { color:var(--accent-hover); text-decoration:underline; }
+    footer { display:flex; justify-content:space-between; gap:12px; margin-top:22px; padding-top:15px; border-top:1px solid #e5e7ef; color:#858da1; font-size:.74rem; line-height:1.5; }
+    @media(max-width:1180px) { .overview { grid-template-columns:repeat(3,minmax(0,1fr)); } .dashboard-grid { grid-template-columns:1fr; } .assistant-grid { grid-template-columns:1fr; } }
+    @media(max-width:700px) { header { padding:15px 18px; } main { padding:22px 18px 40px; } .overview { grid-template-columns:repeat(2,minmax(0,1fr)); } .page-intro { align-items:flex-start; flex-direction:column; } .agent-grid,.two-col { grid-template-columns:1fr; } .profile-row { grid-template-columns:1fr; } footer { flex-direction:column; } }
+    @media(max-width:460px) { main { padding-right:13px; padding-left:13px; } header { padding-right:13px; padding-left:13px; } .topline { align-items:flex-start; flex-direction:column; } .overview { grid-template-columns:1fr; } .card { padding:16px; } .metric-card { min-height:110px; } .timeline-item { grid-template-columns:1fr; gap:3px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topline">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 12 4l8 4.5-8 4.5-8-4.5Z"/><path d="M4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5"/></svg></div><div><h1>DockWatch</h1><p class="subtitle">Supervision Docker · agents Pi · MCP en lecture seule</p></div></div>
+      <div id="mode-badges" class="badges"><span class="badge dark">Connexion…</span></div>
+    </div>
+  </header>
+  <main>
+    <div id="simulation-notice" class="notice simulated" hidden>SIMULATION — les événements et conteneurs affichés sont synthétiques.</div>
+    <section class="page-intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">Observabilité · Docker</p><h2 id="page-title">Vue d’ensemble</h2><p>Conteneurs, incidents et diagnostics de votre infrastructure.</p></div>
+      <div class="live-indicator"><span class="live-dot" aria-hidden="true"></span>Actualisation toutes les 5 secondes</div>
+    </section>
+    <div class="grid overview">
+      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Moteur Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3"/></svg></span></div><div id="docker-metric" class="metric-value">Vérification…</div><div id="docker-meta" class="muted">—</div></section>
+      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Analyse IA</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M4.6 6.6l2.1 2.1m10.6 6.6 2.1 2.1M3 12h3m12 0h3m-2.6-5.4-2.1 2.1M7.1 14.7 5 16.8"/><circle cx="12" cy="12" r="4"/></svg></span></div><div id="ai-metric" class="metric-value">Vérification…</div><div id="ai-meta" class="muted">—</div></section>
+      <section class="card metric-card"><div class="metric-head"><div class="metric-label">MCP Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7.5 10.8 16M16 7.5 13.2 16M8 6h8"/></svg></span></div><div id="mcp-metric" class="metric-value">Lecture seule</div><div id="mcp-meta" class="muted">4 outils de diagnostic</div></section>
+      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Notifications Discord</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span></div><div id="discord-metric" class="metric-value">Vérification…</div><div id="discord-meta" class="muted">—</div></section>
+      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Dernier événement</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div id="event-metric" class="metric-value">Aucun</div><div id="event-meta" class="muted">En attente du flux temps réel</div></section>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="infrastructure-stack">
+        <section class="card">
+          <div class="row card-heading"><h2>Conteneurs</h2><span id="container-count" class="muted">—</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Nom</th><th>État</th><th>Image</th><th>Code</th><th>Démarré</th></tr></thead><tbody id="container-list"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody></table></div>
+          <div id="docker-error" class="notice error" hidden></div>
+        </section>
+
+        <section class="card">
+          <div class="row card-heading"><h2>Déployer un conteneur</h2><span class="badge warn">Action manuelle</span></div>
+          <form id="deploy-form" class="form-stack">
+            <div><label for="deploy-image">Nom de l’image Docker Hub</label><input id="deploy-image" name="image" maxlength="255" placeholder="nginx:alpine" autocomplete="off" spellcheck="false" required></div>
+            <p class="form-help">Saisissez un nom seul, par exemple <code>nginx</code>, ou un tag comme <code>redis:7</code> (sans tag, <code>latest</code> est utilisé). L’image démarre sans volume ni privilèges, avec 512 Mo et 1 CPU maximum. Ses ports déclarés sont publiés uniquement sur <code>127.0.0.1</code> avec des ports hôte aléatoires. Le nom du conteneur est généré automatiquement. Les images nécessitant des variables ou volumes ne pourront pas être configurées ici.</p>
+            <div class="toolbar"><button id="deploy-button" class="primary" type="submit" disabled>Télécharger et démarrer</button><span id="deploy-status" class="muted">En attente du moteur Docker.</span></div>
+          </form>
+          <p id="deploy-result" class="form-help" aria-live="polite"></p>
+          <div id="deploy-error" class="notice error" hidden></div>
+        </section>
+
+        <section class="card">
+          <div class="row card-heading"><h2>Publier sur Docker Hub</h2><span class="badge warn">Publication externe</span></div>
+          <form id="publish-form" class="form-stack">
+            <div class="two-col">
+              <div><label for="publish-mode">Type de build</label><select id="publish-mode" name="build_mode"><option value="dockerfile">Dockerfile · une image</option><option value="compose">Docker Compose · plusieurs images</option></select></div>
+              <div><label for="publish-archive">Archive ZIP du projet (50 Mo max)</label><input id="publish-archive" name="archive" type="file" accept=".zip,application/zip" required></div>
+            </div>
+            <div id="publish-dockerfile-row"><label for="publish-dockerfile">Chemin du Dockerfile dans le ZIP</label><input id="publish-dockerfile" name="dockerfile_path" value="Dockerfile" maxlength="240" required></div>
+            <div id="publish-compose-row" hidden><label for="publish-compose">Chemin du fichier Compose dans le ZIP</label><input id="publish-compose" name="compose_path" value="compose.yaml" maxlength="240"></div>
+            <div class="two-col">
+              <div><label for="publish-username">Compte Docker Hub (connexion)</label><input id="publish-username" name="username" maxlength="128" autocomplete="username" required></div>
+              <div><label for="publish-namespace">Compte ou organisation de destination</label><input id="publish-namespace" name="namespace" maxlength="128" placeholder="mon-compte" autocomplete="off" required></div>
+            </div>
+            <div class="two-col">
+              <div><label for="publish-repository">Dépôt Docker Hub</label><input id="publish-repository" name="repository" maxlength="255" placeholder="mon-application" autocomplete="off" required></div>
+              <div><label for="publish-tag">Tag</label><input id="publish-tag" name="tag" maxlength="128" value="latest" required></div>
+            </div>
+            <div><label for="publish-token">Jeton d’accès Docker Hub</label><input id="publish-token" name="access_token" type="password" maxlength="1000" autocomplete="new-password" required></div>
+            <p class="form-help">Le ZIP peut contenir un dossier racine unique. Le jeton est utilisé uniquement pour cette publication, transmis à Docker via l’entrée standard et n’est pas sauvegardé. Le dépôt de destination (ou chaque dépôt généré en Compose) doit exister et le compte doit avoir le droit d’y publier. En mode Compose, chaque service avec <code>build</code> est publié sous <code>namespace/dépôt-service:tag</code>; ses champs <code>image</code> sont remplacés.</p>
+            <div class="notice">La construction exécute les instructions de vos Dockerfile. N’incluez pas de secrets dans l’archive. La visibilité publique ou privée dépend des réglages du dépôt sur Docker Hub.</div>
+            <label class="checkbox-row"><input id="publish-confirmed" name="confirmed" type="checkbox" value="true" required><span>Je confirme le build du code fourni et sa publication vers les images Docker Hub indiquées.</span></label>
+            <div class="toolbar"><button id="publish-button" class="primary" type="submit" disabled>Construire et publier</button><span id="publish-status" class="muted">En attente du moteur Docker.</span></div>
+          </form>
+          <p id="publish-result" class="form-help" aria-live="polite"></p>
+          <div id="publish-error" class="notice error" hidden></div>
+        </section>
+
+        <section class="card">
+          <div class="row card-heading"><h2>Topologie des réseaux</h2><span id="infra-count" class="muted">—</span></div>
+          <div class="diagram-scroll"><svg id="infra-diagram" role="img" aria-label="Schéma des conteneurs et réseaux Docker"></svg></div>
+          <p id="infra-empty" class="empty diagram-empty" hidden>Aucun conteneur ni réseau à représenter.</p>
+          <div class="diagram-legend">
+            <span class="badge good">Conteneur actif</span><span class="badge warn">Conteneur arrêté</span><span class="badge">Réseau Docker</span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card">
+        <div class="row card-heading"><h2>Incidents</h2><span id="incident-count" class="muted">—</span></div>
+        <div id="incident-list" class="list"><div class="empty">Chargement…</div></div>
+        <div id="incident-detail" class="detail"><p class="empty">Sélectionnez un incident pour consulter sa chronologie et son analyse.</p></div>
+      </aside>
+    </div>
+
+    <div class="assistant-grid">
+      <section class="card assistant-card">
+        <div class="row card-heading"><h2>Conversations IA</h2><span class="badge">Historiques séparés</span></div>
+        <div class="chat-tabs" role="tablist" aria-label="Choisir un agent">
+          <button id="chat-tab-orchestrator" class="chat-tab" type="button" role="tab" aria-selected="true" aria-controls="chat-panel-orchestrator">Orchestrateur</button>
+          <button id="chat-tab-specialist" class="chat-tab" type="button" role="tab" aria-selected="false" aria-controls="chat-panel-specialist" tabindex="-1">Spécialiste Docker</button>
+        </div>
+        <section id="chat-panel-orchestrator" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-orchestrator">
+          <div class="chat-agent-banner">
+            <div id="bot-avatar-orchestrator" class="bot-avatar-mount"></div>
+            <div class="chat-agent-copy"><h3>Orchestrateur</h3><p class="form-help">Coordonne l’analyse complète avec le spécialiste. Historique indépendant de l’autre onglet.</p></div>
+          </div>
+          <div id="orchestrator-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
+          <form id="orchestrator-form" class="form-stack">
+            <label for="orchestrator-question">Votre message</label>
+            <textarea id="orchestrator-question" maxlength="4000" placeholder="Ex. Pourquoi le conteneur api-demo s’est-il arrêté ? Vérifiez ses logs et ses ressources."></textarea>
+            <div class="toolbar"><button id="orchestrator-send" type="submit" class="primary">Envoyer à l’orchestrateur</button><span id="orchestrator-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
+          </form>
+          <div id="orchestrator-events" class="agent-events" aria-live="polite"></div>
+          <div id="orchestrator-error" class="notice error" hidden></div>
+        </section>
+        <section id="chat-panel-specialist" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-specialist" hidden>
+          <div class="chat-agent-banner">
+            <div id="bot-avatar-specialist" class="bot-avatar-mount"></div>
+            <div class="chat-agent-copy"><h3>Spécialiste Docker</h3><p class="form-help">Répond directement et consulte Docker via MCP en lecture seule. Historique indépendant de l’orchestrateur.</p></div>
+          </div>
+          <div id="specialist-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
+          <form id="specialist-form" class="form-stack">
+            <label for="specialist-question">Votre message</label>
+            <textarea id="specialist-question" maxlength="4000" placeholder="Ex. Quels éléments expliquent le redémarrage du conteneur api-demo ?"></textarea>
+            <div class="toolbar"><button id="specialist-send" type="submit" class="primary">Envoyer au spécialiste</button><span id="specialist-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
+          </form>
+          <div id="specialist-events" class="agent-events" aria-live="polite"></div>
+          <div id="specialist-error" class="notice error" hidden></div>
+        </section>
+      </section>
+
+      <section class="card">
+        <div class="row card-heading"><h2>Connexion IA</h2><span class="badge">Profils sécurisés</span></div>
+        <p class="form-help">Une seule clé API OpenRouter est partagée entre l’orchestrateur et le sous-agent spécialiste. Vous pouvez choisir un modèle distinct pour chaque rôle. Les profils conservent la clé dans le trousseau sécurisé du système.</p>
+        <div class="profile-panel agent-card">
+          <div class="profile-row">
+            <div><label for="agent-profile-select">Profil enregistré</label><select id="agent-profile-select"><option value="">Aucun profil enregistré</option></select></div>
+            <div class="profile-actions"><button id="load-agent-profile" type="button">Charger</button><button id="delete-agent-profile" class="danger" type="button">Supprimer</button></div>
+          </div>
+          <div class="profile-row">
+            <div><label for="agent-profile-name">Nom du profil à enregistrer</label><input id="agent-profile-name" maxlength="64" placeholder="Ex. OpenRouter principal"></div>
+            <button id="save-agent-profile" class="primary" type="button">Enregistrer le profil sécurisé</button>
+          </div>
+          <p class="form-help">En mettant à jour un profil déjà migré, laisser la clé vide la conserve. Un ancien profil contenant deux clés différentes demande une nouvelle clé partagée.</p>
+        </div>
+        <div class="agent-card form-stack">
+          <strong>Clé OpenRouter partagée</strong>
+          <div><label for="openrouter-key">Clé API (vide = garder la clé partagée déjà configurée)</label><input id="openrouter-key" type="password" autocomplete="new-password"></div>
+          <p class="form-help">La clé n’est jamais renvoyée par l’API. Chaque réponse est plafonnée à 512 tokens pour limiter les coûts.</p>
+        </div>
+        <div class="agent-grid">
+          <div class="agent-card form-stack">
+            <strong>Agent orchestrateur</strong>
+            <p class="form-help">Synthétise les constats et répond à la question.</p>
+            <div><label for="coordinator-model">Modèle OpenRouter</label><input id="coordinator-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div>
+          </div>
+          <div class="agent-card form-stack">
+            <strong>Sous-agent spécialiste Docker</strong>
+            <p class="form-help">Inspecte l’inventaire, les journaux, les statistiques et l’état de santé.</p>
+            <div><label for="specialist-model">Modèle OpenRouter</label><input id="specialist-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div>
+          </div>
+        </div>
+        <div class="toolbar"><button id="save-agent-config">Enregistrer en mémoire seulement</button><span id="agent-config-status" class="muted"></span></div>
+        <div id="agent-config-error" class="notice error" hidden></div>
+      </section>
+    </div>
+    <footer><span>Les agents et MCP restent en lecture seule. Un déploiement ponctuel nécessite une action explicite; aucune remédiation automatique n’est activée.</span><a href="/docs">Documentation de l’API ↗</a></footer>
+  </main>
+  <script src="/static/agent-avatars.js" defer></script>
+  <script>
+    const state = {
+      health: null, agentConfig: null, sharedKeyConfigured: false, containers: [], incidents: [], selectedIncident: null,
+      refreshTimer: null, activeAgentRun: null, chats: { orchestrator: { messages: [], status: "" }, specialist: { messages: [], status: "" } },
+      deploying: false, publishing: false, publishStatusMessage: "",
+    };
+    const chatRoles = ["orchestrator", "specialist"];
+    const $ = (id) => document.getElementById(id);
+
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined && text !== null) element.textContent = String(text);
+      if (className) element.className = className;
+      return element;
+    }
+    function dateLabel(value) {
+      if (!value) return "Heure inconnue";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("fr-FR");
+    }
+    function setNotice(id, message) {
+      const box = $(id);
+      box.textContent = message || "";
+      box.hidden = !message;
+    }
+    function updateChatAvatar(role, avatarState) {
+      if (typeof window.setChatAvatarState === "function") {
+        window.setChatAvatarState(role, avatarState);
+      }
+    }
+    function renderChatControls() {
+      for (const role of chatRoles) {
+        const activeRun = state.activeAgentRun;
+        const status = $(`${role}-status`);
+        $(`${role}-send`).disabled = !state.sharedKeyConfigured || Boolean(activeRun);
+        $(`${role}-question`).disabled = Boolean(activeRun);
+        status.textContent = activeRun
+          ? activeRun.role === role ? "Analyse en cours…" : "L’autre conversation est en cours…"
+          : !state.sharedKeyConfigured ? "Configurez une clé OpenRouter partagée pour commencer."
+          : state.chats[role].status || "Prêt · Ctrl+Entrée pour envoyer";
+      }
+    }
+    function setChatStatus(message) {
+      for (const role of chatRoles) state.chats[role].status = message;
+      renderChatControls();
+    }
+    function renderAgentReadiness() {
+      const installed = state.health?.agents?.status === "ready";
+      if (!installed) {
+        $("ai-metric").textContent = "Pi indisponible";
+        $("ai-meta").textContent = "Vérifiez les dépendances Node.js";
+        return;
+      }
+      const config = state.agentConfig;
+      $("ai-metric").textContent = !config ? "Pi disponible" : state.sharedKeyConfigured ? "OpenRouter prêt" : "Clé à configurer";
+      $("ai-meta").textContent = config
+        ? state.sharedKeyConfigured ? "1 clé partagée · 2 rôles spécialisés · 512 tokens max/réponse" : "Configurez une seule clé OpenRouter pour les deux agents"
+        : "MCP et ressources de diagnostic chargés";
+    }
+    async function requestJson(url, options) {
+      const response = await fetch(url, options);
+      let data = {};
+      try { data = await response.json(); } catch (_) { /* erreur décrite ci-dessous */ }
+      if (!response.ok) {
+        const detail = data && data.detail ? data.detail : `Erreur HTTP ${response.status}`;
+        throw new Error(detail);
+      }
+      return data;
+    }
+
+    function renderHealth(health) {
+      state.health = health;
+      const simulated = health.simulated || health.mode === "simulated";
+      const mode = simulated ? "SIMULATION" : "MODE RÉEL";
+      const docker = health.docker || {};
+      const dockerConnected = docker.status === "connected" || docker.status === "simulated";
+      const deployButton = $("deploy-button");
+      if (deployButton) {
+        const deployEnabled = health.container_deployment?.enabled === true && !simulated && docker.status === "connected";
+        deployButton.disabled = !deployEnabled || state.deploying;
+        $("deploy-status").textContent = state.deploying
+          ? "Téléchargement de l’image et démarrage…"
+          : deployEnabled
+            ? "Les ports publiés restent accessibles uniquement depuis cette machine."
+            : !health.container_deployment
+              ? "Redémarrez l’API après avoir sécurisé votre profil pour activer cette fonction."
+            : simulated ? "Déploiement désactivé en mode simulation." : "En attente d’une connexion Docker.";
+      }
+      const publishButton = $("publish-button");
+      if (publishButton) {
+        const publishEnabled = health.docker_hub_publish?.enabled === true && !simulated && docker.status === "connected";
+        publishButton.disabled = !publishEnabled || state.publishing;
+        $("publish-status").textContent = state.publishing
+          ? "Construction et publication en cours…"
+          : state.publishStatusMessage
+            ? state.publishStatusMessage
+          : publishEnabled
+            ? "Le jeton est temporaire; la publication nécessite une confirmation."
+            : !health.docker_hub_publish
+              ? "Redémarrez l’API pour charger la fonction de publication."
+              : simulated
+                ? "Publication désactivée en mode simulation."
+                : !health.docker_hub_publish.enabled
+                  ? "Publication disponible uniquement avec l’API liée à une adresse locale."
+                  : "En attente d’une connexion Docker.";
+      }
+      const modeBadge = node("span", mode, `badge ${simulated ? "warn" : "good"}`);
+      const connectionBadge = node("span", dockerConnected ? "Collecteur disponible" : "Collecteur déconnecté", `badge ${dockerConnected ? "good" : "bad"}`);
+      $("mode-badges").replaceChildren(modeBadge, connectionBadge);
+      $("simulation-notice").hidden = !simulated;
+      $("docker-metric").textContent = docker.status === "simulated" ? "Simulé" : (dockerConnected ? "Connecté" : "Déconnecté");
+      $("docker-meta").textContent = `Dernier contrôle : ${dateLabel(docker.last_checked_at)}`;
+      renderAgentReadiness();
+      $("mcp-metric").textContent = "Lecture seule";
+      $("mcp-meta").textContent = "4 outils · inventaire, logs et healthchecks";
+      const discord = health.discord || {};
+      $("discord-metric").textContent = discord.status === "ready"
+        ? (discord.last_delivery === "failed" ? "Erreur d’envoi" : "Configuré")
+        : (discord.status === "invalid_configuration" ? "URL invalide" : "Désactivé");
+      $("discord-meta").textContent = discord.status === "ready"
+        ? (discord.last_notification_at
+          ? `${discord.last_delivery === "failed" ? `Échec ${discord.last_error || ""} · dernière tentative` : "Dernier envoi"} : ${dateLabel(discord.last_notification_at)}`
+          : "En attente du prochain incident")
+        : (discord.status === "invalid_configuration" ? "Vérifiez DISCORD_WEBHOOK_URL" : "Configurez DISCORD_WEBHOOK_URL");
+      setNotice("docker-error", docker.error || (!dockerConnected ? "Docker n’est pas disponible. Vérifiez Docker Desktop et docker info." : ""));
+    }
+
+    function renderContainers(items) {
+      state.containers = Array.isArray(items) ? items : [];
+      $("container-count").textContent = `${state.containers.length} conteneur${state.containers.length === 1 ? "" : "s"}`;
+      const body = $("container-list");
+      body.replaceChildren();
+      if (!state.containers.length) {
+        const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 5; cell.className = "empty";
+        cell.textContent = state.health?.simulated ? "Le scénario simulé crée son incident à la demande." : "Aucun conteneur visible.";
+      }
+      for (const item of state.containers) {
+        const row = body.insertRow();
+        row.insertCell().append(node("span", item.name || item.id || "Inconnu", "name"));
+        const stateCell = row.insertCell(); const value = String(item.state || item.status || "inconnu");
+        stateCell.append(node("span", value, `badge ${value === "running" ? "good" : "warn"}`));
+        row.insertCell().textContent = item.image || "Image inconnue";
+        row.insertCell().textContent = item.exit_code === null || item.exit_code === undefined ? "—" : String(item.exit_code);
+        row.insertCell().textContent = dateLabel(item.started_at);
+      }
+      renderInfrastructure(state.containers);
+    }
+
+    function renderInfrastructure(items) {
+      const svg = $("infra-diagram");
+      const create = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
+      const containers = [...items].sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+      const networks = [...new Set(containers.flatMap((item) => Array.isArray(item.networks) ? item.networks : []))]
+        .sort((a, b) => String(a).localeCompare(String(b)));
+      const width = 720;
+      const rowHeight = 94;
+      const height = Math.max(210, 54 + Math.max(containers.length, networks.length) * rowHeight);
+      svg.replaceChildren();
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("height", String(height));
+      $("infra-count").textContent = `${containers.length} conteneur${containers.length === 1 ? "" : "s"} · ${networks.length} réseau${networks.length === 1 ? "" : "x"}`;
+      $("infra-empty").hidden = containers.length > 0;
+      if (!containers.length) return;
+
+      const containerY = new Map(containers.map((item, index) => [item.id, 26 + index * rowHeight]));
+      const networkY = new Map(networks.map((name, index) => [name, 26 + index * rowHeight]));
+      for (const item of containers) {
+        for (const network of (Array.isArray(item.networks) ? item.networks : [])) {
+          const line = create("path");
+          const fromY = containerY.get(item.id) + 32;
+          const toY = networkY.get(network) + 35;
+          line.setAttribute("d", `M 294 ${fromY} C 345 ${fromY}, 370 ${toY}, 424 ${toY}`);
+          line.setAttribute("fill", "none");
+          line.setAttribute("stroke", "#a9c5b5");
+          line.setAttribute("stroke-width", "2");
+          svg.append(line);
+        }
+      }
+      for (const item of containers) {
+        const y = containerY.get(item.id);
+        const running = String(item.state || item.status).toLowerCase() === "running";
+        const group = create("g");
+        const rect = create("rect");
+        rect.setAttribute("x", "24"); rect.setAttribute("y", String(y)); rect.setAttribute("width", "270");
+        rect.setAttribute("height", "64"); rect.setAttribute("rx", "11");
+        rect.setAttribute("fill", running ? "#f0faf4" : "#fff8e9");
+        rect.setAttribute("stroke", running ? "#84b99b" : "#e2c77f");
+        group.append(rect);
+        const dot = create("circle");
+        dot.setAttribute("cx", "44"); dot.setAttribute("cy", String(y + 23)); dot.setAttribute("r", "5");
+        dot.setAttribute("fill", running ? "#168253" : "#c08716"); group.append(dot);
+        const name = create("text"); name.setAttribute("x", "57"); name.setAttribute("y", String(y + 27));
+        name.setAttribute("fill", "#20382d"); name.setAttribute("font-size", "14"); name.setAttribute("font-weight", "700");
+        name.textContent = item.name || item.id || "Conteneur"; group.append(name);
+        const meta = create("text"); meta.setAttribute("x", "40"); meta.setAttribute("y", String(y + 49));
+        meta.setAttribute("fill", "#708078"); meta.setAttribute("font-size", "11");
+        meta.textContent = `${running ? "Actif" : "Arrêté"} · ${(item.networks || []).length} réseau(x)`;
+        group.append(meta); svg.append(group);
+      }
+      for (const network of networks) {
+        const y = networkY.get(network);
+        const group = create("g");
+        const rect = create("rect");
+        rect.setAttribute("x", "424"); rect.setAttribute("y", String(y + 3)); rect.setAttribute("width", "270");
+        rect.setAttribute("height", "68"); rect.setAttribute("rx", "11");
+        rect.setAttribute("fill", "#f2f5ff"); rect.setAttribute("stroke", "#aab6df"); group.append(rect);
+        const separator = network.lastIndexOf("_");
+        const firstLine = separator > 0 ? network.slice(0, separator) : network;
+        const secondLine = separator > 0 ? network.slice(separator + 1) : "";
+        const title = create("text"); title.setAttribute("x", "444"); title.setAttribute("y", String(y + 25));
+        title.setAttribute("fill", "#29385e"); title.setAttribute("font-size", "12"); title.setAttribute("font-weight", "700");
+        title.textContent = firstLine; group.append(title);
+        if (secondLine) {
+          const subtitle = create("text"); subtitle.setAttribute("x", "444"); subtitle.setAttribute("y", String(y + 40));
+          subtitle.setAttribute("fill", "#29385e"); subtitle.setAttribute("font-size", "12"); subtitle.setAttribute("font-weight", "700");
+          subtitle.textContent = secondLine; group.append(subtitle);
+        }
+        const count = containers.filter((item) => (item.networks || []).includes(network)).length;
+        const meta = create("text"); meta.setAttribute("x", "444");
+        meta.setAttribute("fill", "#6f7a9a"); meta.setAttribute("font-size", "11");
+        meta.setAttribute("y", String(y + (secondLine ? 57 : 47)));
+        meta.textContent = `${count} conteneur${count === 1 ? "" : "s"} connecté${count === 1 ? "" : "s"}`;
+        group.append(meta); svg.append(group);
+      }
+    }
+
+    function statusLabel(status) {
+      return ({ nouveau:"Nouveau", analyse_en_cours:"Analyse en cours", analysé:"Analysé", analyse_en_échec:"Analyse en échec", résolu:"Résolu" })[status] || status || "Inconnu";
+    }
+    function renderIncidents(items) {
+      state.incidents = Array.isArray(items) ? items : [];
+      $("incident-count").textContent = `${state.incidents.length} incident${state.incidents.length === 1 ? "" : "s"}`;
+      const list = $("incident-list"); list.replaceChildren();
+      if (!state.incidents.length) { list.append(node("div", "Aucun incident détecté pour le moment.", "empty")); return; }
+      for (const incident of state.incidents) {
+        const item = node("div", undefined, `incident ${incident.id === state.selectedIncident ? "selected" : ""}`);
+        item.tabIndex = 0; item.setAttribute("role", "button");
+        item.append(node("div", `${incident.container_name || incident.container_id || "Conteneur"} · ${incident.event_type || "transition"}`, "incident-title"));
+        item.append(node("div", `${dateLabel(incident.detected_at)} · ${statusLabel(incident.status)}`, "incident-meta"));
+        item.addEventListener("click", () => loadIncident(incident.id));
+        item.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); loadIncident(incident.id); } });
+        list.append(item);
+      }
+    }
+
+    function addList(parent, values, emptyText) {
+      if (!Array.isArray(values) || !values.length) { parent.append(node("li", emptyText)); return; }
+      for (const value of values) {
+        const label = typeof value === "object" && value !== null ? (value.text || JSON.stringify(value)) : value;
+        const detail = typeof value === "object" && value !== null && value.confidence
+          ? `${label} · confiance ${value.confidence}`
+          : label;
+        parent.append(node("li", detail));
+      }
+    }
+    function renderIncidentDetail(incident) {
+      state.selectedIncident = incident.id;
+      renderIncidents(state.incidents);
+      const root = $("incident-detail"); root.replaceChildren();
+      root.append(node("h3", `${incident.container_name || incident.container_id} · ${statusLabel(incident.status)}`));
+      root.append(node("p", `${incident.event_type || "Transition"} · ${incident.previous_state || "?"} → ${incident.current_state || "?"} · ${dateLabel(incident.detected_at)}`));
+      const evidence = [];
+      if (incident.exit_code !== null && incident.exit_code !== undefined) evidence.push(`Code de sortie : ${incident.exit_code}`);
+      if (incident.oom_killed) evidence.push("Arrêt mémoire (OOMKilled)");
+      if (incident.container_error) evidence.push(`Erreur Docker : ${incident.container_error}`);
+      if (evidence.length) root.append(node("p", evidence.join(" · "), "muted"));
+      if (incident.analysis_error) root.append(node("div", incident.analysis_error, "notice error"));
+      root.append(node("p", "Diagnostic en lecture seule : aucune action n’est exécutée sur le conteneur.", "muted"));
+      const actions = node("div", undefined, "row"); actions.style.justifyContent = "flex-start"; actions.style.margin = "10px 0";
+      const retry = node("button", "Relancer l’analyse"); retry.addEventListener("click", async () => {
+        retry.disabled = true;
+        try { await requestJson(`/api/incidents/${encodeURIComponent(incident.id)}/reanalyze`, { method:"POST" }); await refreshAll(); }
+        catch (error) { root.append(node("div", error.message, "notice error")); }
+        finally { retry.disabled = false; }
+      });
+      actions.append(retry); root.append(actions);
+      const analysis = incident.analysis;
+      if (analysis) {
+        root.append(node("h3", "Résumé"), node("p", analysis.summary || "Aucun résumé."));
+        root.append(node("p", `Fournisseur : ${analysis.provider || "inconnu"} · Modèle : ${analysis.model || "inconnu"} · ${dateLabel(analysis.generated_at)}`, "muted"));
+        for (const [title, values, emptyText] of [["Faits observés",analysis.observed_facts,"Aucun fait renseigné."],["Hypothèses",analysis.hypotheses,"Aucune hypothèse retenue."],["Vérifications recommandées",analysis.recommended_checks,"Aucune recommandation."],["Limites",analysis.limitations,"Aucune limite indiquée."]]) {
+          root.append(node("h3", title)); const ul = node("ul"); addList(ul, values, emptyText); root.append(ul);
+        }
+      } else if (incident.status === "analyse_en_cours") root.append(node("p", "L’analyse est en cours…", "muted"));
+      else root.append(node("p", "Aucun résultat d’analyse disponible.", "muted"));
+      const events = Array.isArray(incident.events) ? incident.events : [];
+      root.append(node("h3", "Chronologie"));
+      const timeline = node("div", undefined, "timeline");
+      const steps = [...events.map((event) => ({ at:event.occurred_at, label:`${event.event_type || "Événement"} · ${event.previous_state || "?"} → ${event.current_state || "?"}`, evidence:event.source || "Docker" })), { at:incident.detected_at, label:"Incident enregistré", evidence:(incident.evidence || []).join(", ") || incident.event_type }];
+      steps.sort((a,b) => new Date(a.at || 0) - new Date(b.at || 0));
+      for (const step of steps) { const line = node("div", undefined, "timeline-item"); line.append(node("span", dateLabel(step.at), "timeline-time"), node("span", `${step.label} · ${step.evidence || ""}`)); timeline.append(line); }
+      if (!steps.length) timeline.append(node("div", "Aucun événement associé.", "empty"));
+      root.append(timeline);
+    }
+    async function loadIncident(id) {
+      try { renderIncidentDetail(await requestJson(`/api/incidents/${encodeURIComponent(id)}`)); }
+      catch (error) { $("incident-detail").replaceChildren(node("div", error.message, "notice error")); }
+    }
+
+    async function refreshAll() {
+      try {
+        const [health, inventory, incidents] = await Promise.all([
+          requestJson("/api/health"), requestJson("/api/containers"), requestJson("/api/incidents?limit=50")
+        ]);
+        renderHealth(health);
+        renderContainers(inventory.containers || []);
+        renderIncidents(incidents.incidents || []);
+        const selected = state.selectedIncident;
+        if (selected && state.incidents.some((item) => item.id === selected)) await loadIncident(selected);
+        if (state.incidents.length) {
+          const latest = state.incidents[0]; $("event-metric").textContent = latest.event_type || "Incident";
+          $("event-meta").textContent = `${latest.container_name || latest.container_id} · ${dateLabel(latest.detected_at)}`;
+        }
+      } catch (error) {
+        $("mode-badges").replaceChildren(node("span", "API indisponible", "badge bad"));
+        setNotice("docker-error", error.message);
+      }
+    }
+
+    async function loadAgentConfig() {
+      try {
+        const config = await requestJson("/api/agent/config");
+        applyAgentConfig(config);
+        $("agent-config-status").textContent = state.sharedKeyConfigured
+          ? config.active_profile
+            ? `Profil actif : ${config.active_profile} · clé partagée dans le trousseau sécurisé`
+            : "Clé OpenRouter partagée en mémoire."
+          : "Saisissez une clé OpenRouter unique pour les deux agents.";
+        if (config.profile_error) setNotice("agent-config-error", config.profile_error);
+      } catch (error) { setNotice("agent-config-error", error.message); }
+    }
+    function applyAgentConfig(config) {
+      state.agentConfig = config;
+      state.sharedKeyConfigured = config.shared_key_configured === true;
+      for (const role of ["coordinator", "specialist"]) {
+        $(`${role}-model`).value = !config[role].model || config[role].model === "auto"
+          ? "nvidia/nemotron-3.5-lightning:free"
+          : config[role].model;
+      }
+      $("openrouter-key").value = "";
+      if (config.active_profile) $("agent-profile-name").value = config.active_profile;
+      renderAgentReadiness();
+      renderChatControls();
+    }
+    async function loadAgentProfiles() {
+      try {
+        const result = await requestJson("/api/agent/profiles");
+        const select = $("agent-profile-select");
+        select.replaceChildren(new Option("Sélectionner un profil…", ""));
+        for (const profile of result.profiles || []) {
+          select.add(new Option(`${profile.name}${profile.active ? " · au prochain démarrage" : ""}`, profile.name));
+        }
+        select.value = result.active_profile || "";
+        if (result.active_profile) $("agent-profile-name").value = result.active_profile;
+        $("save-agent-profile").disabled = !result.storage_available;
+        $("load-agent-profile").disabled = !select.value;
+        $("delete-agent-profile").disabled = !select.value;
+        if (!result.storage_available) {
+          setNotice("agent-config-error", "Le trousseau sécurisé du système est indisponible. Les connexions peuvent rester en mémoire, mais aucun profil ne sera sauvegardé.");
+        }
+      } catch (error) { setNotice("agent-config-error", error.message); }
+    }
+    $("agent-profile-select").addEventListener("change", () => {
+      const name = $("agent-profile-select").value;
+      if (name) $("agent-profile-name").value = name;
+      $("load-agent-profile").disabled = !name;
+      $("delete-agent-profile").disabled = !name;
+    });
+    $("load-agent-profile").addEventListener("click", async () => {
+      const button = $("load-agent-profile"); const name = $("agent-profile-select").value;
+      if (!name) { setNotice("agent-config-error", "Sélectionnez un profil à charger."); return; }
+      button.disabled = true; setNotice("agent-config-error", "");
+      try {
+        const config = await requestJson("/api/agent/profiles/activate", {
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name}),
+        });
+        applyAgentConfig(config);
+        $("agent-config-status").textContent = `Profil chargé : ${config.active_profile} · clés prêtes en mémoire`;
+        setChatStatus("Profil chargé · vous pouvez envoyer un message.");
+        await loadAgentProfiles();
+      } catch (error) { setNotice("agent-config-error", error.message); }
+      finally { button.disabled = false; }
+    });
+    $("save-agent-profile").addEventListener("click", async () => {
+      const button = $("save-agent-profile"); const name = $("agent-profile-name").value.trim();
+      if (!name) { setNotice("agent-config-error", "Saisissez un nom pour ce profil."); return; }
+      const sharedKey = $("openrouter-key").value.trim();
+      if (!sharedKey && !state.sharedKeyConfigured) {
+        setNotice("agent-config-error", "Saisissez une clé API OpenRouter pour migrer les deux agents vers une clé partagée.");
+        return;
+      }
+      button.disabled = true; setNotice("agent-config-error", "");
+      const connection = (role) => ({
+        provider: "openrouter",
+        model: $(`${role}-model`).value.trim() || "auto",
+        api_key: sharedKey,
+      });
+      try {
+        const config = await requestJson("/api/agent/profiles", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name, coordinator:connection("coordinator"), specialist:connection("specialist")}),
+        });
+        applyAgentConfig({...config, shared_key_configured:true});
+        $("agent-config-status").textContent = `Profil « ${config.active_profile} » sauvegardé dans le trousseau sécurisé.`;
+        setChatStatus("Profil sauvegardé · vous pouvez envoyer un message.");
+        await loadAgentProfiles();
+      } catch (error) { setNotice("agent-config-error", error.message); }
+      finally { button.disabled = false; }
+    });
+    $("delete-agent-profile").addEventListener("click", async () => {
+      const name = $("agent-profile-select").value;
+      if (!name) { setNotice("agent-config-error", "Sélectionnez un profil à supprimer."); return; }
+      if (!window.confirm(`Supprimer le profil « ${name} » et ses clés sauvegardées ?`)) return;
+      const button = $("delete-agent-profile"); button.disabled = true; setNotice("agent-config-error", "");
+      try {
+        const config = await requestJson(`/api/agent/profiles/${encodeURIComponent(name)}`, {method:"DELETE"});
+        applyAgentConfig(config);
+        $("agent-profile-name").value = "";
+        $("agent-config-status").textContent = `Profil « ${name} » et ses clés supprimés du trousseau sécurisé.`;
+        await loadAgentProfiles();
+      } catch (error) { setNotice("agent-config-error", error.message); }
+      finally { button.disabled = false; }
+    });
+    $("save-agent-config").addEventListener("click", async () => {
+      const sharedKey = $("openrouter-key").value.trim();
+      if (!sharedKey && !state.sharedKeyConfigured) {
+        setNotice("agent-config-error", "Saisissez une clé API OpenRouter pour partager la même clé entre les deux agents.");
+        return;
+      }
+      const button = $("save-agent-config"); button.disabled = true; setNotice("agent-config-error", "");
+      const connection = (role) => ({
+        provider: "openrouter",
+        model: $(`${role}-model`).value.trim() || "auto",
+        api_key: sharedKey,
+      });
+      try {
+        const config = await requestJson("/api/agent/config", {
+          method:"PUT", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ coordinator:connection("coordinator"), specialist:connection("specialist") }),
+        });
+        applyAgentConfig({...config, shared_key_configured:true});
+        $("agent-config-status").textContent = "Une clé OpenRouter partagée est enregistrée en mémoire.";
+        setChatStatus("Connexions enregistrées · vous pouvez envoyer un message.");
+        await loadAgentProfiles();
+      } catch (error) { setNotice("agent-config-error", error.message); }
+      finally { button.disabled = false; }
+    });
+
+    function renderChatMessages(role) {
+      const root = $(`${role}-messages`);
+      root.replaceChildren();
+      if (!state.chats[role].messages.length) {
+        root.append(node("p", "La conversation est vide. Posez une question pour commencer.", "empty"));
+        return;
+      }
+      for (const message of state.chats[role].messages) {
+        const author = message.role === "user" ? "Vous" : role === "specialist" ? "Spécialiste Docker" : "Orchestrateur";
+        const bubble = node("article", undefined, `chat-message ${message.role}`);
+        bubble.append(node("strong", author), node("p", message.content));
+        if (message.pending) bubble.append(node("span", "Réponse en cours…", "message-status"));
+        if (message.failed) bubble.append(node("span", "Cette demande a échoué et ne sera pas incluse dans l’historique.", "message-status"));
+        root.append(bubble);
+      }
+      root.scrollTop = root.scrollHeight;
+    }
+    function renderAgentRun(role, run) {
+      const root = $(`${role}-events`); root.replaceChildren();
+      for (const event of run.events || []) {
+        let detail = `${event.agent || "Pi"} · ${event.status || event.tool || event.type}`;
+        if (event.model) detail += ` · ${event.model}`;
+        if (event.args) detail += ` · ${event.args}`;
+        if (event.error) detail += ` · ${event.error}`;
+        root.append(node("div", detail, `agent-event ${event.type === "failed" ? "error" : ""}`));
+      }
+      state.chats[role].status = `Analyse ${run.status === "completed" ? "terminée" : run.status === "failed" ? "échouée" : "en cours"} · ${run.status}`;
+      updateChatAvatar(role, run.status === "completed" || run.status === "failed" ? "default" : "working");
+      setNotice(`${role}-error`, run.error || "");
+      renderChatControls();
+    }
+    async function pollAgentRun(role, runId, userMessage) {
+      while (state.activeAgentRun?.runId === runId) {
+        try {
+          const run = await requestJson(`/api/agent/runs/${encodeURIComponent(runId)}`);
+          renderAgentRun(role, run);
+          if (run.status === "completed" || run.status === "failed") {
+            state.activeAgentRun = null;
+            updateChatAvatar(role, "default");
+            userMessage.pending = false;
+            if (run.status === "completed") {
+              userMessage.complete = true;
+              state.chats[role].messages.push({ role: "assistant", content: run.answer || "", complete: true });
+            } else {
+              userMessage.failed = true;
+            }
+            renderChatMessages(role);
+            renderChatControls();
+            return;
+          }
+        } catch (error) {
+          state.activeAgentRun = null;
+          updateChatAvatar(role, "default");
+          userMessage.pending = false;
+          userMessage.failed = true;
+          state.chats[role].status = "Impossible de suivre cette analyse.";
+          setNotice(`${role}-error`, error.message);
+          renderChatMessages(role);
+          renderChatControls();
+          return;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 1200));
+      }
+    }
+    async function submitChatMessage(role) {
+      const question = $(`${role}-question`).value.trim();
+      if (!question) { setNotice(`${role}-error`, "Saisissez un message avant de l’envoyer."); return; }
+      if (!state.sharedKeyConfigured) {
+        setNotice(`${role}-error`, "Enregistrez d’abord une seule clé OpenRouter partagée pour les deux agents.");
+        return;
+      }
+      if (state.activeAgentRun) return;
+      const chat = state.chats[role];
+      const history = chat.messages
+        .filter((message) => message.complete)
+        .slice(-12)
+        .map(({ role: messageRole, content }) => ({ role: messageRole, content }));
+      const userMessage = { role: "user", content: question, pending: true };
+      chat.messages.push(userMessage);
+      $(`${role}-question`).value = "";
+      $(`${role}-events`).replaceChildren();
+      setNotice(`${role}-error`, "");
+      renderChatMessages(role);
+      state.activeAgentRun = { role, runId: null };
+      updateChatAvatar(role, "working");
+      renderChatControls();
+      try {
+        const run = await requestJson("/api/agent/ask", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ question, role, history }),
+        });
+        state.activeAgentRun = { role, runId: run.run_id };
+        await pollAgentRun(role, run.run_id, userMessage);
+      } catch (error) {
+        state.activeAgentRun = null;
+        updateChatAvatar(role, "default");
+        userMessage.pending = false;
+        userMessage.failed = true;
+        chat.status = "Analyse non démarrée";
+        setNotice(`${role}-error`, error.message);
+        renderChatMessages(role);
+        renderChatControls();
+      }
+    }
+    function activateChatTab(role) {
+      for (const tabRole of chatRoles) {
+        const selected = tabRole === role;
+        $(`chat-tab-${tabRole}`).setAttribute("aria-selected", String(selected));
+        $(`chat-tab-${tabRole}`).tabIndex = selected ? 0 : -1;
+        $(`chat-panel-${tabRole}`).hidden = !selected;
+      }
+    }
+    for (const role of chatRoles) {
+      $(`chat-tab-${role}`).addEventListener("click", () => activateChatTab(role));
+      $(`${role}-form`).addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitChatMessage(role);
+      });
+      $(`${role}-question`).addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          submitChatMessage(role);
+        }
+      });
+      renderChatMessages(role);
+    }
+    renderChatControls();
+
+    $("deploy-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const image = $("deploy-image").value.trim();
+      if (!image || state.deploying) return;
+      state.deploying = true;
+      $("deploy-button").disabled = true;
+      $("deploy-result").textContent = "";
+      $("deploy-status").textContent = "Téléchargement de l’image et démarrage…";
+      setNotice("deploy-error", "");
+      try {
+        const result = await requestJson("/api/containers/deploy", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({image}),
+        });
+        const portSummary = result.ports.length
+          ? result.ports.map((port) => `${port.host_ip}:${port.host_port} → ${port.container_port}`).join(" · ")
+          : "aucun port réseau déclaré par l’image";
+        $("deploy-status").textContent = `Déploiement terminé · ${result.status}`;
+        $("deploy-result").textContent = `${result.name} · ${result.image} · ${portSummary}`;
+        $("deploy-image").value = "";
+        await refreshAll();
+      } catch (error) {
+        $("deploy-status").textContent = "Déploiement échoué";
+        setNotice("deploy-error", error.message);
+      } finally {
+        state.deploying = false;
+        if (state.health) renderHealth(state.health);
+      }
+    });
+
+    function syncPublishMode() {
+      const composeMode = $("publish-mode").value === "compose";
+      $("publish-dockerfile-row").hidden = composeMode;
+      $("publish-compose-row").hidden = !composeMode;
+      $("publish-dockerfile").required = !composeMode;
+      $("publish-compose").required = composeMode;
+    }
+    $("publish-mode").addEventListener("change", syncPublishMode);
+    syncPublishMode();
+
+    $("publish-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (state.publishing) return;
+      state.publishing = true;
+      state.publishStatusMessage = "";
+      $("publish-button").disabled = true;
+      $("publish-result").textContent = "";
+      $("publish-status").textContent = "Construction puis publication Docker Hub en cours…";
+      setNotice("publish-error", "");
+      try {
+        const result = await requestJson("/api/docker/publish", {
+          method:"POST",
+          body:new FormData($("publish-form")),
+        });
+        state.publishStatusMessage = `Publication terminée · ${result.images.length} image${result.images.length === 1 ? "" : "s"}`;
+        $("publish-status").textContent = state.publishStatusMessage;
+        $("publish-result").textContent = result.images.join("\n");
+        $("publish-form").reset();
+        syncPublishMode();
+      } catch (error) {
+        state.publishStatusMessage = "Publication échouée";
+        $("publish-status").textContent = state.publishStatusMessage;
+        setNotice("publish-error", error.message);
+      } finally {
+        $("publish-token").value = "";
+        state.publishing = false;
+        if (state.health) renderHealth(state.health);
+      }
+    });
+
+    function connectStream() {
+      if (!("EventSource" in window)) { $("event-meta").textContent = "Flux indisponible · actualisation périodique active"; return; }
+      const stream = new EventSource("/api/stream");
+      stream.onopen = () => { $("event-meta").textContent = "Flux temps réel connecté"; };
+      stream.onmessage = (message) => {
+        try {
+          const event = JSON.parse(message.data); const data = event.data || {};
+          $("event-metric").textContent = event.type || "Événement";
+          $("event-meta").textContent = `${data.container_name || data.event_type || data.status || "Mise à jour reçue"} · ${dateLabel(data.detected_at || data.occurred_at || data.created_at)}`;
+          refreshAll();
+        } catch (_) { /* un message invalide ne doit pas interrompre le tableau de bord */ }
+      };
+      stream.onerror = () => { $("event-meta").textContent = "Reconnexion au flux… · actualisation périodique active"; };
+    }
+
+    refreshAll();
+    loadAgentConfig();
+    loadAgentProfiles();
+    state.refreshTimer = window.setInterval(refreshAll, 5000);
+    connectStream();
+  </script>
+</body>
+</html>

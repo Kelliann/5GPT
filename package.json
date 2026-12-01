@@ -1,0 +1,26 @@
+{
+  "name": "dockwatch-pi-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent": "node agents/pi_agent.mjs",
+    "build:avatars": "esbuild app/ui/agent-avatars.jsx --bundle --minify --format=iife --target=es2020 --outfile=app/static/agent-avatars.js",
+    "postinstall": "node scripts/patch_pi_mcp.mjs && npm run build:avatars"
+  },
+  "engines": {
+    "node": ">=22.19"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "bot-avatars": "^0.2.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typebox": "1.3.27"
+  },
+  "overrides": {
+    "cross-spawn": "8.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

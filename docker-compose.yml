@@ -1,0 +1,33 @@
+services:
+  dockwatch:
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8002}:8000"
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "8000"
+      DATABASE_URL: "sqlite:////data/app.db"
+      DOCKER_HOST: "unix:///var/run/docker.sock"
+      DOCKER_POLL_INTERVAL_SECONDS: "5"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
+    volumes:
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - demo-web
+      - demo-crash
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  demo-web:
+    image: busybox:1.36
+    command: ["sh", "-c", "while true; do echo 'DockWatch sample container is healthy'; sleep 20; done"]
+    restart: unless-stopped
+
+  demo-crash:
+    image: busybox:1.36
+    command: ["sh", "-c", "echo 'Intentional DockWatch demo failure (exit 42)'; exit 42"]
+    restart: "no"
