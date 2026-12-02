@@ -96,10 +96,6 @@
     tbody tr:hover { background:#fafaff; }
     tbody tr:last-child td { border-bottom:0; }
     td.name { color:#30364e; font-weight:720; }
-    .diagram-scroll { overflow-x:auto; border:1px solid #f0f1f6; border-radius:13px; background:linear-gradient(180deg,#fbfbff,#f8f9fc); }
-    #infra-diagram { display:block; width:100%; min-width:680px; height:auto; }
-    .diagram-empty { margin:8px 0 0; }
-    .diagram-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
     .list { display:grid; gap:8px; max-height:350px; overflow:auto; padding-right:3px; }
     .incident { padding:13px 14px; border:1px solid #eceef4; border-radius:12px; background:#fff; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
     .incident:hover,.incident.selected { transform:translateX(2px); border-color:#c9c4ff; background:#faf9ff; }
@@ -123,9 +119,34 @@
     .profile-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; }
     .profile-actions { display:flex; flex-wrap:wrap; gap:8px; }
     .agent-card strong { color:#383e58; font-size:.82rem; }
-    .agent-events { display:grid; gap:7px; max-height:230px; overflow:auto; margin-top:13px; }
-    .agent-event { padding:9px 11px; border:1px solid #eaebf4; border-left:3px solid #7c70f0; border-radius:9px; background:#fafaff; color:#626a80; font-size:.74rem; overflow-wrap:anywhere; }
-    .agent-event.error { border-color:#f0d1d5; border-left-color:var(--red); background:#fff7f8; }
+    .agent-observability { margin:13px 0; padding:13px; border:1px solid #e8ebe4; border-radius:11px; background:#fafbf8; }
+    .agent-observability-heading,.agent-activity-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .agent-observability-heading h4,.agent-activity-heading h4 { margin:0; color:#435347; font-size:.73rem; font-weight:760; }
+    .agent-flow-caption { margin:5px 0 11px; color:#879187; font-size:.65rem; line-height:1.45; }
+    .agent-flow { display:flex; align-items:stretch; gap:7px; overflow-x:auto; padding:2px 2px 9px; }
+    .agent-flow-node { position:relative; display:grid; align-content:start; gap:6px; min-width:106px; min-height:67px; padding:9px; border:1px solid #e2e7df; border-radius:9px; background:#fff; }
+    .agent-flow-node:not(:last-child)::after { position:absolute; top:27px; right:-8px; z-index:1; width:8px; height:1px; background:#cbd4c8; content:""; }
+    .agent-flow-label { color:#526156; font-size:.65rem; font-weight:740; line-height:1.25; }
+    .agent-flow-status { color:#8a958c; font-size:.58rem; line-height:1.25; }
+    .agent-flow-node[data-status="active"] { border-color:#b9c9ae; background:#f4f8f0; }
+    .agent-flow-node[data-status="active"] .agent-flow-status { color:#587345; }
+    .agent-flow-node[data-status="completed"] { border-color:#cfe0d1; background:#f2f8f1; }
+    .agent-flow-node[data-status="completed"] .agent-flow-status { color:#427451; }
+    .agent-flow-node[data-status="blocked"],.agent-flow-node[data-status="failed"] { border-color:#edc8c8; background:#fff6f5; }
+    .agent-flow-node[data-status="blocked"] .agent-flow-status,.agent-flow-node[data-status="failed"] .agent-flow-status { color:#a34646; }
+    .agent-flow-node[data-status="skipped"] { background:#f5f6f3; }
+    .agent-flow-node[data-status="skipped"] .agent-flow-status { color:#9aa39b; }
+    .agent-activity-heading { margin-top:12px; }
+    .agent-events { display:grid; gap:6px; max-height:275px; overflow:auto; margin-top:8px; }
+    .agent-event { display:grid; grid-template-columns:58px minmax(0,1fr); gap:8px; padding:8px 9px; border:1px solid #eaede7; border-left:3px solid #91a18e; border-radius:8px; background:#fff; color:#626a63; font-size:.68rem; overflow-wrap:anywhere; }
+    .agent-event[data-source="agent"] { border-left-color:#718f68; }
+    .agent-event[data-source="hook"] { border-left-color:#779486; }
+    .agent-event[data-source="tool"] { border-left-color:#8c82bd; }
+    .agent-event[data-source="mcp"] { border-left-color:#7292b2; }
+    .agent-event.error,.agent-event[data-source="hook"][data-status="blocked"] { border-color:#f0d1d5; border-left-color:var(--red); background:#fff7f8; }
+    .agent-event-time { color:#929b90; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.59rem; }
+    .agent-event-title { color:#48564a; font-weight:740; }
+    .agent-event-detail { display:block; margin-top:3px; color:#838d82; font-size:.63rem; line-height:1.4; }
     .chat-tabs { display:flex; gap:8px; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
     .chat-tab[aria-selected="true"] { border-color:#c9c4ff; background:var(--accent-soft); color:var(--accent); }
     .chat-panel[hidden] { display:none; }
@@ -139,6 +160,9 @@
     .chat-message strong { display:block; margin-bottom:5px; color:#555d75; font-size:.7rem; }
     .chat-message p { margin:0; font-size:.83rem; line-height:1.6; white-space:pre-wrap; }
     .chat-message .message-status { display:block; margin-top:6px; color:#9c3441; font-size:.7rem; }
+    .chat-task-trace { margin-top:9px; padding-top:8px; border-top:1px solid #e8ebe6; }
+    .chat-task-trace summary { color:#718174; cursor:pointer; font-size:.65rem; font-weight:700; }
+    .chat-task-trace .agent-events { max-height:190px; }
     .form-stack { display:grid; gap:11px; }
     .form-help { margin:4px 0 0; color:#838ba0; font-size:.73rem; line-height:1.55; }
     .two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
@@ -154,174 +178,663 @@
     @media(max-width:460px) { main { padding-right:13px; padding-left:13px; } header { padding-right:13px; padding-left:13px; } .topline { align-items:flex-start; flex-direction:column; } .overview { grid-template-columns:1fr; } .card { padding:16px; } .metric-card { min-height:110px; } .timeline-item { grid-template-columns:1fr; gap:3px; } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
   </style>
+  <style>
+    :root {
+      color: #202c25;
+      background: #f2f4ef;
+      --ink: #202c25;
+      --muted: #78847b;
+      --line: #e0e5de;
+      --accent: #527443;
+      --accent-hover: #3d6037;
+      --accent-soft: #eaf2e4;
+      --green: #277957;
+      --green-soft: #e4f2e9;
+      --amber: #956218;
+      --amber-soft: #fff3d8;
+      --red: #ad4b47;
+      --red-soft: #fff0ed;
+      --surface: #fff;
+    }
+    html { scroll-behavior: smooth; }
+    body { min-height:100vh; background:#f2f4ef; color:var(--ink); }
+    .app-shell { display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh; }
+    .sidebar { position:sticky; top:0; display:flex; flex-direction:column; height:100vh; padding:25px 16px 18px; overflow-y:auto; background:#1b2922; color:#f1f3eb; z-index:30; }
+    .brand { display:flex; align-items:center; gap:12px; padding:2px 8px 27px; color:#f1f3eb; text-decoration:none; }
+    .brand:hover { color:#fff; text-decoration:none; }
+    .brand-mark { width:40px; height:40px; border:1px solid #d6f58b55; border-radius:12px; background:#c9ec78; color:#1b2922; box-shadow:none; }
+    .brand-mark svg { width:21px; height:21px; }
+    .brand-copy { display:grid; gap:3px; }
+    .brand-copy strong { font-size:1.04rem; letter-spacing:-.04em; }
+    .brand-copy small { color:#aab8ad; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; }
+    .sidebar-label { margin:2px 9px 10px; color:#839287; font-size:.61rem; font-weight:800; letter-spacing:.16em; }
+    .sidebar-nav { display:grid; gap:4px; }
+    .nav-link { display:flex; align-items:center; gap:12px; width:100%; min-height:43px; padding:8px 10px; border:1px solid transparent; border-radius:9px; background:transparent; color:#bcc7be; text-align:left; font-size:.81rem; font-weight:620; transition:background .16s,border-color .16s,color .16s; }
+    .nav-link:hover { transform:none; border-color:#ffffff12; background:#ffffff0b; color:#f5f7f1; }
+    .nav-link.active { border-color:#d6f58b18; background:#d6f58b13; color:#e4f4c2; }
+    .nav-index { width:25px; flex:none; color:#819084; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.65rem; }
+    .nav-link.active .nav-index { color:#d5f18e; }
+    .nav-divider { height:1px; margin:9px 9px; background:#ffffff17; }
+    .sidebar-bottom { display:grid; gap:13px; margin-top:auto; padding-top:20px; }
+    .settings-link { margin-bottom:3px; }
+    .sidebar-note { display:flex; align-items:flex-start; gap:10px; padding:12px 10px; border:1px solid #ffffff16; border-radius:10px; background:#ffffff08; }
+    .sidebar-note-dot { width:7px; height:7px; flex:none; margin-top:5px; border-radius:50%; background:#c9ec78; box-shadow:0 0 0 4px #c9ec7818; }
+    .sidebar-note strong,.sidebar-note small { display:block; }
+    .sidebar-note strong { color:#e5ebe3; font-size:.72rem; }
+    .sidebar-note small { margin-top:3px; color:#9cac9f; font-size:.65rem; }
+    .docs-link { display:flex; justify-content:space-between; color:#aebbb0; font-size:.72rem; font-weight:600; }
+    .docs-link:hover { color:#e4f4c2; text-decoration:none; }
+    .app-frame { min-width:0; }
+    header.topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:91px; padding:15px clamp(22px,3vw,48px); overflow:visible; border-bottom:1px solid #dfe5dd; background:#f7f8f4ed; color:var(--ink); backdrop-filter:blur(16px); }
+    header.topbar::after { display:none; }
+    .topbar-title { display:flex; align-items:center; gap:14px; min-width:0; }
+    .topbar-kicker { margin:0 0 4px; color:#829087; font-size:.59rem; font-weight:800; letter-spacing:.15em; }
+    .topbar-kicker span { color:#a9b5aa; }
+    h1#page-title { color:#1e2d24; font-size:1.12rem; font-weight:750; letter-spacing:-.035em; }
+    .topbar-description { margin:3px 0 0; color:#7a867d; font-size:.72rem; }
+    .topbar-status { display:flex; align-items:center; justify-content:flex-end; gap:13px; }
+    .topbar .live-indicator { border:0; background:transparent; color:#707e74; font-size:.69rem; }
+    .topbar .live-dot { width:7px; height:7px; background:#5b9c68; box-shadow:0 0 0 4px #5b9c681c; }
+    .topbar .badges { gap:6px; }
+    .topbar .badge { padding:6px 9px; font-size:.64rem; }
+    .topbar .badge.dark { border-color:#dce4d9; background:#edf1eb; color:#5f6e62; }
+    .topbar .badge.good { background:#e2f1e5; color:#347650; }
+    .topbar .badge.warn { background:#fff0d2; color:#8d611d; }
+    .topbar .badge.bad { background:#fce8e4; color:#a34a43; }
+    .nav-toggle { display:none; place-items:center; width:40px; height:40px; padding:0; border:1px solid var(--line); background:#fff; color:#304137; }
+    .nav-toggle svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+    main.content-area { width:auto; max-width:1510px; margin:0 auto; padding:28px clamp(22px,3vw,48px) 25px; }
+    .page-view[hidden],.chat-panel[hidden] { display:none; }
+    .page-view { display:grid; gap:22px; }
+    .overview-hero { position:relative; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(245px,.7fr); align-items:center; gap:26px; min-height:270px; padding:32px 38px; overflow:hidden; border:1px solid #20352b; border-radius:18px; background:#20352b; color:#f4f4ea; }
+    .hero-copy { position:relative; z-index:2; max-width:590px; }
+    .hero-kicker { margin:0 0 15px; color:#c8df9e; font-size:.62rem; font-weight:800; letter-spacing:.16em; }
+    .hero-kicker span { padding:0 4px; color:#819881; }
+    .hero-copy h2 { margin:0; color:#f1f2e8; font-size:clamp(2.2rem,4vw,3.55rem); font-weight:660; letter-spacing:-.075em; line-height:.98; }
+    .hero-copy h2 em { color:#c9ed7d; font-family:Georgia,"Times New Roman",serif; font-weight:500; }
+    .hero-copy > p:not(.hero-kicker) { max-width:430px; margin:15px 0 0; color:#bac9bb; font-size:.87rem; line-height:1.65; }
+    .hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:22px; }
+    .button-light { border-color:#d6ef99; background:#d6ef99; color:#203329; }
+    .button-light:hover { border-color:#e4f5b5; background:#e4f5b5; color:#1c3025; }
+    .button-light span { margin-left:7px; }
+    .button-quiet { border-color:#ffffff2b; background:transparent; color:#e1e9dd; }
+    .button-quiet:hover { border-color:#ffffff50; background:#ffffff0c; color:#fff; }
+    .hero-event { position:relative; z-index:2; min-height:174px; padding:18px 19px; border:1px solid #ffffff24; border-radius:12px; background:#ffffff0b; backdrop-filter:blur(5px); }
+    .hero-event-top,.hero-event-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .hero-event-label { color:#a9bca9; font-size:.58rem; font-weight:800; letter-spacing:.15em; }
+    .hero-event-clock { display:inline-flex; align-items:center; gap:7px; color:#c9ed7d; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.57rem; font-weight:700; letter-spacing:.08em; }
+    .hero-event-clock .live-dot { width:6px; height:6px; background:#c9ed7d; box-shadow:0 0 0 3px #c9ed7d1a; }
+    .hero-event-title { overflow:hidden; margin-top:27px; color:#f2f2e8; font-size:1.35rem; font-weight:700; letter-spacing:-.045em; text-overflow:ellipsis; white-space:nowrap; }
+    .hero-event-meta { min-height:20px; margin:5px 0 0; color:#aebcad; font-size:.72rem; }
+    .hero-event-rule { height:1px; margin:14px 0 10px; background:#ffffff1a; }
+    .hero-event-foot { color:#9eaf9f; font-size:.65rem; }
+    .hero-event-foot strong { color:#d5e0d1; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.68rem; }
+    .hero-orbit { position:absolute; z-index:1; border:1px solid #cae98e12; border-radius:50%; pointer-events:none; }
+    .orbit-one { width:460px; height:460px; right:6%; top:-340px; }
+    .orbit-two { width:600px; height:600px; right:-4%; top:-410px; }
+    .overview { grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin:0; }
+    .metric-card { min-height:112px; padding:15px 16px; border-color:#e1e6df; border-radius:12px; box-shadow:none; }
+    .metric-card:hover { transform:translateY(-2px); border-color:#bfd2b6; box-shadow:0 8px 20px #2c452b0a; }
+    .metric-label { color:#839087; font-size:.6rem; letter-spacing:.12em; }
+    .metric-icon { width:29px; height:29px; border-radius:9px; background:#eaf2e4; color:#527443; }
+    .metric-card:nth-child(2) .metric-icon { background:#eff0e5; color:#7c794c; }
+    .metric-card:nth-child(3) .metric-icon { background:#e8f0ed; color:#4b7771; }
+    .metric-card:nth-child(4) .metric-icon { background:#f5eee2; color:#a07432; }
+    .metric-value { margin-top:9px; color:#25362b; font-size:1.02rem; }
+    .metric-card .muted { color:#859087; font-size:.68rem; }
+    .quick-nav { display:grid; gap:13px; }
+    .quick-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; }
+    .eyebrow { color:#758873; font-size:.6rem; letter-spacing:.16em; }
+    .quick-heading h2,.view-heading h2 { margin:0; color:#223128; font-size:1.32rem; font-weight:680; letter-spacing:-.05em; }
+    .quick-heading > p { margin:0 0 3px; color:#87928a; font-size:.72rem; }
+    .destination-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .destination-card { display:flex; flex-direction:column; align-items:flex-start; min-height:145px; padding:14px 15px; border:1px solid #dfe5dc; border-radius:11px; background:#fbfcf9; color:#26352b; text-align:left; }
+    .destination-card:hover { transform:translateY(-3px); border-color:#aebfa7; background:#fff; box-shadow:0 8px 18px #2c452b0b; }
+    .destination-top { display:flex; align-items:center; justify-content:space-between; width:100%; color:#8b968e; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.53rem; letter-spacing:.04em; }
+    .destination-arrow { color:#6d8563; font-size:.9rem; }
+    .destination-card strong { margin-top:auto; padding-top:19px; font-size:.93rem; font-weight:710; letter-spacing:-.03em; }
+    .destination-card > span:last-child { margin-top:5px; color:#818c83; font-size:.67rem; line-height:1.45; }
+    .destination-incidents { background:#fcfaf7; }
+    .destination-map { background:#f6faf3; }
+    .destination-agents { background:#f8faf5; }
+    .destination-deploy { background:#f6faf3; }
+    .destination-publish { background:#f9f8f3; }
+    .view-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding:1px 0 2px; }
+    .view-heading .eyebrow { margin-bottom:8px; }
+    .view-heading > div > p:last-child { margin:7px 0 0; color:#7b887e; font-size:.78rem; line-height:1.5; }
+    .button-dark { border-color:#263b2d; background:#263b2d; color:#f4f4ec; }
+    .button-dark:hover { border-color:#355440; background:#355440; color:#fff; }
+    .incident-layout { display:grid; grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr); align-items:start; gap:15px; }
+    .card { padding:20px; border-color:#e1e6df; border-radius:13px; box-shadow:0 2px 8px #34493605; }
+    .card h2 { color:#26372c; font-size:.94rem; font-weight:700; }
+    .card-heading { margin-bottom:15px; }
+    .card-heading .muted { color:#87938a; font-size:.68rem; }
+    .table-wrap { border-top:1px solid #edf0ea; }
+    table { font-size:.75rem; }
+    th,td { padding:11px 9px; border-color:#edf0ea; }
+    th { color:#89958c; font-size:.59rem; letter-spacing:.11em; }
+    tbody tr:hover { background:#f7f9f5; }
+    td.name { color:#334638; }
+    td.container-actions-cell { min-width:280px; white-space:normal; }
+    .container-actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .container-action { padding:6px 9px; font-size:.65rem; }
+    .container-diagnostic { display:grid; gap:4px; max-width:390px; margin-top:7px; color:#68766b; font-size:.67rem; line-height:1.45; }
+    .container-diagnostic-heading { display:flex; align-items:center; gap:6px; }
+    .container-diagnostic-meta { color:#879288; font-size:.62rem; }
+    .notice.success { border-color:#cfe3d3; background:#eff7ef; color:#3e7049; }
+    .topology-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; }
+    .topology-stat { display:grid; gap:7px; padding:15px 17px; border:1px solid #e1e6df; border-radius:11px; background:#fbfcf9; }
+    .topology-stat-label { color:#849087; font-size:.58rem; font-weight:800; letter-spacing:.12em; }
+    .topology-stat-value { color:#26372c; font-size:1.35rem; font-weight:740; letter-spacing:-.05em; }
+    .topology-stat-note { color:#89958b; font-size:.66rem; }
+    .topology-toolbar { display:flex; align-items:flex-start; justify-content:space-between; gap:22px; }
+    .topology-title-row { display:flex; align-items:center; gap:10px; }
+    .topology-caption { margin:6px 0 0; color:#849087; font-size:.72rem; line-height:1.5; }
+    .topology-search { width:min(320px,40%); flex:none; margin:0; }
+    .topology-search input { padding:9px 11px; border-color:#dfe6dc; border-radius:8px; font-size:.75rem; }
+    .topology-controls { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:16px 0 13px; }
+    .topology-filters,.topology-legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .topology-filter { padding:7px 10px; border-color:transparent; border-radius:8px; background:transparent; color:#738076; font-size:.68rem; }
+    .topology-filter:hover { transform:none; border-color:#e1e7de; background:#f8faf6; }
+    .topology-filter[aria-pressed="true"] { border-color:#d6e3d1; background:#edf4e9; color:#41643c; }
+    .topology-legend { gap:12px; color:#748176; font-size:.65rem; }
+    .topology-legend-item { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .topology-key { width:8px; height:8px; border-radius:50%; background:#4d9a68; }
+    .topology-key.stopped { background:#d39437; }
+    .topology-key.network { border-radius:2px; background:#8292bd; }
+    .topology-map-scroll { overflow:auto; border:1px solid #e5ebe3; border-radius:10px; background:linear-gradient(180deg,#fbfcfa,#f7f9f6); }
+    #topology-diagram { display:block; width:100%; min-width:780px; height:auto; }
+    .topology-empty { margin:0; padding:36px 16px; color:#7f8c81; text-align:center; font-size:.8rem; }
+    .topology-footnote { margin:12px 0 0; color:#87928a; font-size:.65rem; line-height:1.5; }
+    .badge { background:#edf1eb; color:#657367; }
+    .badge.good { background:#e5f1e6; color:#39734f; }
+    .badge.warn { background:#fff2d9; color:#90651f; }
+    .badge.bad { background:#fce9e5; color:#a54b43; }
+    .count-pill,.read-only-pill { display:inline-flex; align-items:center; padding:7px 10px; border:1px solid #dfe6dc; border-radius:999px; background:#f7f9f5; color:#718073; font-size:.65rem; font-weight:700; white-space:nowrap; }
+    .detail-mark { color:#879488; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.57rem; letter-spacing:.07em; }
+    .incident-list-card .list { max-height:650px; }
+    .list { gap:7px; max-height:580px; }
+    .incident { padding:12px; border-color:#e7ebe4; border-radius:9px; }
+    .incident:hover,.incident.selected { transform:none; border-color:#a8bea0; background:#f7faf4; }
+    .incident-title { color:#344537; font-size:.79rem; }
+    .incident-meta { color:#87938a; font-size:.66rem; }
+    .detail { margin-top:0; padding-top:0; border-top:0; }
+    .detail h3 { color:#334537; }
+    .detail p,.detail ul { color:#67756a; }
+    .timeline-item { border-color:#e9ede7; color:#617064; }
+    .timeline-time { color:#87948a; }
+    .assistant-card { overflow:hidden; }
+    .assistant-card::before { display:none; }
+    .chat-tabs { gap:5px; margin:0 -1px 17px; padding:0 0 10px; border-color:#e7ebe4; }
+    .chat-tab { padding:9px 12px; border-color:transparent; background:transparent; color:#849087; }
+    .chat-tab:hover { transform:none; border-color:#e2e8df; background:#f7f9f5; color:#445448; }
+    .chat-tab[aria-selected="true"] { border-color:#d4e4cb; background:#edf4e9; color:#41643c; }
+    .chat-agent-banner { border-color:#e6ebe3; border-radius:10px; background:#f7f9f5; }
+    .chat-agent-copy h3 { color:#314337; }
+    .chat-messages { border-color:#e9ede7; border-radius:10px; background:#f8faf7; }
+    .chat-message { border-color:#e3e9e1; border-radius:10px; color:#354538; }
+    .chat-message.user { border-color:#d4e4cb; background:#edf4e9; }
+    .chat-message strong { color:#647568; }
+    .agent-event { border-color:#e5ebe2; border-left-color:#6a8b5a; border-radius:8px; background:#f7faf5; color:#5e6f61; }
+    .agent-event.error { border-color:#f0d1ca; border-left-color:var(--red); background:#fff7f4; }
+    .form-card { max-width:900px; padding:24px; }
+    .form-card-heading { display:flex; align-items:center; gap:13px; margin-bottom:23px; padding-bottom:17px; border-bottom:1px solid #e9ede7; }
+    .form-step { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:10px; background:#edf4e8; color:#527443; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.7rem; font-weight:800; }
+    .form-card-heading h2 { margin:0; font-size:1rem; }
+    .form-card-heading p { margin:4px 0 0; color:#849087; font-size:.71rem; }
+    label { color:#47584b; font-size:.74rem; }
+    select,textarea,input { border-color:#dce4d9; border-radius:8px; background:#fff; color:#26362b; font-size:.81rem; }
+    select, input:not([type="checkbox"]) { min-height:42px; }
+    textarea { min-height:115px; }
+    select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid #92b87966; outline-offset:2px; }
+    button { border-color:#dce4d9; border-radius:8px; background:#fff; color:#405146; font-size:.76rem; }
+    button:hover { border-color:#b9cbb2; background:#f7faf5; }
+    button.primary { border-color:#456a3c; background:#456a3c; color:#fff; box-shadow:none; }
+    button.primary:hover { border-color:#36592f; background:#36592f; box-shadow:none; }
+    button.danger { border-color:#b35b53; background:#b35b53; color:#fff; }
+    button.danger:hover { background:#9f4943; }
+    .form-stack { gap:13px; }
+    .form-help { color:#7e8b81; font-size:.71rem; }
+    .safety-note { padding:13px 15px; border:1px solid #dfe9d7; border-radius:9px; background:#f5f9f1; }
+    .safety-note strong { color:#496444; font-size:.72rem; }
+    .safety-note p { margin:5px 0 0; color:#748273; font-size:.69rem; line-height:1.6; }
+    .notice { border-color:#ebdba9; border-radius:9px; background:#fff8e8; color:#755b26; font-size:.76rem; }
+    .notice.error { border-color:#efcec7; background:#fff2ef; color:#984c42; }
+    .notice.simulated { border-color:#e7d18e; background:#fff6dd; color:#705719; }
+    .checkbox-row { color:#536256; font-size:.72rem; }
+    .settings-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr); align-items:start; gap:15px; }
+    .agent-card { border-color:#e5eae2; border-radius:9px; background:#f8faf7; }
+    .agent-card strong { color:#3e5142; }
+    .profile-panel { margin:14px 0; }
+    .profile-row { gap:12px; }
+    .profile-actions { align-items:center; }
+    .agent-grid { gap:10px; }
+    .security-card { background:#f8faf6; }
+    .security-card h2 { max-width:250px; margin:0; font-size:1.2rem; line-height:1.2; letter-spacing:-.045em; }
+    .security-card > p:not(.eyebrow) { margin:12px 0 19px; color:#748174; font-size:.73rem; line-height:1.6; }
+    .security-rule { display:flex; gap:11px; padding:13px 0; border-top:1px solid #e4eae1; }
+    .security-rule > span { color:#92a58b; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.65rem; }
+    .security-rule strong,.security-rule small { display:block; }
+    .security-rule strong { color:#435747; font-size:.72rem; }
+    .security-rule small { margin-top:3px; color:#839086; font-size:.65rem; line-height:1.45; }
+    .settings-docs { margin-top:12px; padding-top:13px; border-top:1px solid #e4eae1; color:#577748; }
+    .app-footer { display:flex; justify-content:space-between; gap:12px; margin-top:30px; padding:15px 0 0; border-top:1px solid #dfe5dd; color:#89948a; font-size:.66rem; }
+    .sidebar-backdrop { display:none; }
+    @media(max-width:1250px) {
+      .destination-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .destination-card { min-height:132px; }
+    }
+    @media(max-width:1000px) {
+      .app-shell { grid-template-columns:220px minmax(0,1fr); }
+      .overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .incident-layout,.settings-layout { grid-template-columns:1fr; }
+      .topology-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .topology-search { width:min(100%,420px); }
+      .topbar-status { gap:7px; }
+      .topbar .live-indicator { padding:8px; }
+    }
+    @media(max-width:760px) {
+      .app-shell { display:block; }
+      .sidebar { position:fixed; left:0; top:0; width:min(290px,84vw); transform:translateX(-105%); transition:transform .22s ease; box-shadow:12px 0 35px #15251c30; }
+      .app-shell.nav-open .sidebar { transform:translateX(0); }
+      .sidebar-backdrop { position:fixed; inset:0; z-index:25; border:0; border-radius:0; background:#17251c66; }
+      .sidebar-backdrop:hover { transform:none; background:#17251c77; }
+      .app-shell.nav-open .sidebar-backdrop { display:block; }
+      header.topbar { min-height:76px; padding:12px 17px; }
+      .nav-toggle { display:grid; flex:none; }
+      .topbar-title { gap:10px; }
+      .topbar-status .live-indicator { display:none; }
+      main.content-area { padding:20px 17px 20px; }
+      .overview-hero { grid-template-columns:1fr; gap:22px; padding:26px 23px; }
+      .hero-copy h2 { font-size:clamp(2.2rem,10vw,3.2rem); }
+      .hero-event { min-height:150px; }
+      .hero-event-title { margin-top:18px; }
+      .destination-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .view-heading { align-items:flex-start; flex-direction:column; }
+      .topology-toolbar,.topology-controls { align-items:stretch; flex-direction:column; }
+      .topology-search { width:100%; }
+      .topology-legend { gap:9px; }
+      .form-card { max-width:none; }
+      .two-col,.agent-grid { grid-template-columns:1fr; }
+      .profile-row { grid-template-columns:1fr; }
+      .app-footer { flex-direction:column; }
+    }
+    @media(max-width:480px) {
+      header.topbar { padding-right:13px; padding-left:13px; }
+      main.content-area { padding-right:13px; padding-left:13px; }
+      .topbar-description { display:none; }
+      .topbar .badge { padding:5px 7px; font-size:.58rem; }
+      .overview { grid-template-columns:1fr 1fr; gap:8px; }
+      .metric-card { min-height:108px; padding:12px; }
+      .metric-value { font-size:.91rem; }
+      .metric-label { font-size:.55rem; }
+      .destination-grid { grid-template-columns:1fr; }
+      .destination-card { min-height:115px; }
+      .quick-heading { align-items:flex-start; flex-direction:column; gap:5px; }
+      .card,.form-card { padding:16px; }
+      .incident-layout { grid-template-columns:minmax(0,1fr); }
+      .chat-tabs { overflow-x:auto; }
+      .chat-tab { flex:none; }
+      .timeline-item { grid-template-columns:1fr; gap:3px; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <div class="topline">
-      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 12 4l8 4.5-8 4.5-8-4.5Z"/><path d="M4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5"/></svg></div><div><h1>DockWatch</h1><p class="subtitle">Supervision Docker · agents Pi · MCP en lecture seule</p></div></div>
-      <div id="mode-badges" class="badges"><span class="badge dark">Connexion…</span></div>
-    </div>
-  </header>
-  <main>
-    <div id="simulation-notice" class="notice simulated" hidden>SIMULATION — les événements et conteneurs affichés sont synthétiques.</div>
-    <section class="page-intro" aria-labelledby="page-title">
-      <div><p class="eyebrow">Observabilité · Docker</p><h2 id="page-title">Vue d’ensemble</h2><p>Conteneurs, incidents et diagnostics de votre infrastructure.</p></div>
-      <div class="live-indicator"><span class="live-dot" aria-hidden="true"></span>Actualisation toutes les 5 secondes</div>
-    </section>
-    <div class="grid overview">
-      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Moteur Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3"/></svg></span></div><div id="docker-metric" class="metric-value">Vérification…</div><div id="docker-meta" class="muted">—</div></section>
-      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Analyse IA</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M4.6 6.6l2.1 2.1m10.6 6.6 2.1 2.1M3 12h3m12 0h3m-2.6-5.4-2.1 2.1M7.1 14.7 5 16.8"/><circle cx="12" cy="12" r="4"/></svg></span></div><div id="ai-metric" class="metric-value">Vérification…</div><div id="ai-meta" class="muted">—</div></section>
-      <section class="card metric-card"><div class="metric-head"><div class="metric-label">MCP Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7.5 10.8 16M16 7.5 13.2 16M8 6h8"/></svg></span></div><div id="mcp-metric" class="metric-value">Lecture seule</div><div id="mcp-meta" class="muted">4 outils de diagnostic</div></section>
-      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Notifications Discord</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span></div><div id="discord-metric" class="metric-value">Vérification…</div><div id="discord-meta" class="muted">—</div></section>
-      <section class="card metric-card"><div class="metric-head"><div class="metric-label">Dernier événement</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div id="event-metric" class="metric-value">Aucun</div><div id="event-meta" class="muted">En attente du flux temps réel</div></section>
-    </div>
-
-    <div class="dashboard-grid">
-      <div class="infrastructure-stack">
-        <section class="card">
-          <div class="row card-heading"><h2>Conteneurs</h2><span id="container-count" class="muted">—</span></div>
-          <div class="table-wrap"><table><thead><tr><th>Nom</th><th>État</th><th>Image</th><th>Code</th><th>Démarré</th></tr></thead><tbody id="container-list"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody></table></div>
-          <div id="docker-error" class="notice error" hidden></div>
-        </section>
-
-        <section class="card">
-          <div class="row card-heading"><h2>Déployer un conteneur</h2><span class="badge warn">Action manuelle</span></div>
-          <form id="deploy-form" class="form-stack">
-            <div><label for="deploy-image">Nom de l’image Docker Hub</label><input id="deploy-image" name="image" maxlength="255" placeholder="nginx:alpine" autocomplete="off" spellcheck="false" required></div>
-            <p class="form-help">Saisissez un nom seul, par exemple <code>nginx</code>, ou un tag comme <code>redis:7</code> (sans tag, <code>latest</code> est utilisé). L’image démarre sans volume ni privilèges, avec 512 Mo et 1 CPU maximum. Ses ports déclarés sont publiés uniquement sur <code>127.0.0.1</code> avec des ports hôte aléatoires. Le nom du conteneur est généré automatiquement. Les images nécessitant des variables ou volumes ne pourront pas être configurées ici.</p>
-            <div class="toolbar"><button id="deploy-button" class="primary" type="submit" disabled>Télécharger et démarrer</button><span id="deploy-status" class="muted">En attente du moteur Docker.</span></div>
-          </form>
-          <p id="deploy-result" class="form-help" aria-live="polite"></p>
-          <div id="deploy-error" class="notice error" hidden></div>
-        </section>
-
-        <section class="card">
-          <div class="row card-heading"><h2>Publier sur Docker Hub</h2><span class="badge warn">Publication externe</span></div>
-          <form id="publish-form" class="form-stack">
-            <div class="two-col">
-              <div><label for="publish-mode">Type de build</label><select id="publish-mode" name="build_mode"><option value="dockerfile">Dockerfile · une image</option><option value="compose">Docker Compose · plusieurs images</option></select></div>
-              <div><label for="publish-archive">Archive ZIP du projet (50 Mo max)</label><input id="publish-archive" name="archive" type="file" accept=".zip,application/zip" required></div>
-            </div>
-            <div id="publish-dockerfile-row"><label for="publish-dockerfile">Chemin du Dockerfile dans le ZIP</label><input id="publish-dockerfile" name="dockerfile_path" value="Dockerfile" maxlength="240" required></div>
-            <div id="publish-compose-row" hidden><label for="publish-compose">Chemin du fichier Compose dans le ZIP</label><input id="publish-compose" name="compose_path" value="compose.yaml" maxlength="240"></div>
-            <div class="two-col">
-              <div><label for="publish-username">Compte Docker Hub (connexion)</label><input id="publish-username" name="username" maxlength="128" autocomplete="username" required></div>
-              <div><label for="publish-namespace">Compte ou organisation de destination</label><input id="publish-namespace" name="namespace" maxlength="128" placeholder="mon-compte" autocomplete="off" required></div>
-            </div>
-            <div class="two-col">
-              <div><label for="publish-repository">Dépôt Docker Hub</label><input id="publish-repository" name="repository" maxlength="255" placeholder="mon-application" autocomplete="off" required></div>
-              <div><label for="publish-tag">Tag</label><input id="publish-tag" name="tag" maxlength="128" value="latest" required></div>
-            </div>
-            <div><label for="publish-token">Jeton d’accès Docker Hub</label><input id="publish-token" name="access_token" type="password" maxlength="1000" autocomplete="new-password" required></div>
-            <p class="form-help">Le ZIP peut contenir un dossier racine unique. Le jeton est utilisé uniquement pour cette publication, transmis à Docker via l’entrée standard et n’est pas sauvegardé. Le dépôt de destination (ou chaque dépôt généré en Compose) doit exister et le compte doit avoir le droit d’y publier. En mode Compose, chaque service avec <code>build</code> est publié sous <code>namespace/dépôt-service:tag</code>; ses champs <code>image</code> sont remplacés.</p>
-            <div class="notice">La construction exécute les instructions de vos Dockerfile. N’incluez pas de secrets dans l’archive. La visibilité publique ou privée dépend des réglages du dépôt sur Docker Hub.</div>
-            <label class="checkbox-row"><input id="publish-confirmed" name="confirmed" type="checkbox" value="true" required><span>Je confirme le build du code fourni et sa publication vers les images Docker Hub indiquées.</span></label>
-            <div class="toolbar"><button id="publish-button" class="primary" type="submit" disabled>Construire et publier</button><span id="publish-status" class="muted">En attente du moteur Docker.</span></div>
-          </form>
-          <p id="publish-result" class="form-help" aria-live="polite"></p>
-          <div id="publish-error" class="notice error" hidden></div>
-        </section>
-
-        <section class="card">
-          <div class="row card-heading"><h2>Topologie des réseaux</h2><span id="infra-count" class="muted">—</span></div>
-          <div class="diagram-scroll"><svg id="infra-diagram" role="img" aria-label="Schéma des conteneurs et réseaux Docker"></svg></div>
-          <p id="infra-empty" class="empty diagram-empty" hidden>Aucun conteneur ni réseau à représenter.</p>
-          <div class="diagram-legend">
-            <span class="badge good">Conteneur actif</span><span class="badge warn">Conteneur arrêté</span><span class="badge">Réseau Docker</span>
-          </div>
-        </section>
+  <div id="app-shell" class="app-shell">
+    <aside class="sidebar" aria-label="Navigation DockWatch">
+      <a class="brand" href="#overview" data-page="overview">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 12 4l8 4.5-8 4.5-8-4.5Z"/><path d="M4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5"/></svg></span>
+        <span class="brand-copy"><strong>DockWatch</strong><small>Docker operations</small></span>
+      </a>
+      <p class="sidebar-label">ESPACE DE TRAVAIL</p>
+      <nav class="sidebar-nav" aria-label="Sections">
+        <button class="nav-link active" type="button" data-page="overview" aria-current="page"><span class="nav-index">00</span><span>Vue d’ensemble</span></button>
+        <button class="nav-link" type="button" data-page="containers"><span class="nav-index">01</span><span>Conteneurs</span></button>
+        <button class="nav-link" type="button" data-page="topology"><span class="nav-index">02</span><span>Cartographie</span></button>
+        <button class="nav-link" type="button" data-page="incidents"><span class="nav-index">03</span><span>Incidents</span></button>
+        <button class="nav-link" type="button" data-page="agents"><span class="nav-index">04</span><span>Agents IA</span></button>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="nav-link" type="button" data-page="deploy"><span class="nav-index">05</span><span>Déployer</span></button>
+        <button class="nav-link" type="button" data-page="publish"><span class="nav-index">06</span><span>Publier une image</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link settings-link" type="button" data-page="settings"><span class="nav-index">07</span><span>Réglages IA</span></button>
+        <div class="sidebar-note"><span class="sidebar-note-dot"></span><span><strong>Accès protégé</strong><small>MCP Docker en lecture seule</small></span></div>
+        <a class="docs-link" href="/docs">Documentation API <span aria-hidden="true">↗</span></a>
       </div>
-
-      <aside class="card">
-        <div class="row card-heading"><h2>Incidents</h2><span id="incident-count" class="muted">—</span></div>
-        <div id="incident-list" class="list"><div class="empty">Chargement…</div></div>
-        <div id="incident-detail" class="detail"><p class="empty">Sélectionnez un incident pour consulter sa chronologie et son analyse.</p></div>
-      </aside>
-    </div>
-
-    <div class="assistant-grid">
-      <section class="card assistant-card">
-        <div class="row card-heading"><h2>Conversations IA</h2><span class="badge">Historiques séparés</span></div>
-        <div class="chat-tabs" role="tablist" aria-label="Choisir un agent">
-          <button id="chat-tab-orchestrator" class="chat-tab" type="button" role="tab" aria-selected="true" aria-controls="chat-panel-orchestrator">Orchestrateur</button>
-          <button id="chat-tab-specialist" class="chat-tab" type="button" role="tab" aria-selected="false" aria-controls="chat-panel-specialist" tabindex="-1">Spécialiste Docker</button>
+    </aside>
+    <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Fermer le menu"></button>
+    <div class="app-frame">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Ouvrir la navigation" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div><p class="topbar-kicker">DOCKWATCH <span>/</span> <span id="page-kicker">SYNTHÈSE</span></p><h1 id="page-title">Vue d’ensemble</h1><p id="page-description" class="topbar-description">Le signal utile sur votre flotte Docker.</p></div>
         </div>
-        <section id="chat-panel-orchestrator" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-orchestrator">
-          <div class="chat-agent-banner">
-            <div id="bot-avatar-orchestrator" class="bot-avatar-mount"></div>
-            <div class="chat-agent-copy"><h3>Orchestrateur</h3><p class="form-help">Coordonne l’analyse complète avec le spécialiste. Historique indépendant de l’autre onglet.</p></div>
+        <div class="topbar-status">
+          <div class="live-indicator"><span class="live-dot" aria-hidden="true"></span><span>Surveillance active</span></div>
+          <div id="mode-badges" class="badges"><span class="badge dark">Connexion…</span></div>
+        </div>
+      </header>
+      <main class="content-area">
+        <div id="simulation-notice" class="notice simulated" hidden>SIMULATION — les événements et conteneurs affichés sont synthétiques.</div>
+
+        <section id="view-overview" class="page-view" data-page-view="overview">
+          <div class="overview-hero">
+            <div class="hero-copy">
+              <p class="hero-kicker">OBSERVABILITÉ LOCALE <span>·</span> DOCKER</p>
+              <h2>Supervision des<br><em>conteneurs Docker</em></h2>
+              <p>Consultez l’état du moteur Docker, les incidents récents et les analyses de vos agents.</p>
+              <div class="hero-actions">
+                <button class="button-light" type="button" data-page="containers">Explorer les conteneurs <span aria-hidden="true">↗</span></button>
+                <button class="button-quiet" type="button" data-page="agents">Ouvrir les agents IA</button>
+              </div>
+            </div>
+            <div class="hero-event">
+              <div class="hero-event-top"><span class="hero-event-label">DERNIER SIGNAL</span><span class="hero-event-clock"><span class="live-dot"></span> EN DIRECT</span></div>
+              <div id="event-metric" class="hero-event-title">Aucun événement</div>
+              <p id="event-meta" class="hero-event-meta">En attente du flux temps réel</p>
+              <div class="hero-event-rule"></div>
+              <div class="hero-event-foot"><span>Actualisation automatique</span><strong>00:05</strong></div>
+            </div>
+            <span class="hero-orbit orbit-one" aria-hidden="true"></span><span class="hero-orbit orbit-two" aria-hidden="true"></span>
           </div>
-          <div id="orchestrator-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
-          <form id="orchestrator-form" class="form-stack">
-            <label for="orchestrator-question">Votre message</label>
-            <textarea id="orchestrator-question" maxlength="4000" placeholder="Ex. Pourquoi le conteneur api-demo s’est-il arrêté ? Vérifiez ses logs et ses ressources."></textarea>
-            <div class="toolbar"><button id="orchestrator-send" type="submit" class="primary">Envoyer à l’orchestrateur</button><span id="orchestrator-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
-          </form>
-          <div id="orchestrator-events" class="agent-events" aria-live="polite"></div>
-          <div id="orchestrator-error" class="notice error" hidden></div>
+
+          <div class="grid overview">
+            <section class="card metric-card"><div class="metric-head"><div class="metric-label">Moteur Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3"/></svg></span></div><div id="docker-metric" class="metric-value">Vérification…</div><div id="docker-meta" class="muted">—</div></section>
+            <section class="card metric-card"><div class="metric-head"><div class="metric-label">Analyse IA</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M4.6 6.6l2.1 2.1m10.6 6.6 2.1 2.1M3 12h3m12 0h3m-2.6-5.4-2.1 2.1M7.1 14.7 5 16.8"/><circle cx="12" cy="12" r="4"/></svg></span></div><div id="ai-metric" class="metric-value">Vérification…</div><div id="ai-meta" class="muted">—</div></section>
+            <section class="card metric-card"><div class="metric-head"><div class="metric-label">MCP Docker</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7.5 10.8 16M16 7.5 13.2 16M8 6h8"/></svg></span></div><div id="mcp-metric" class="metric-value">Lecture seule</div><div id="mcp-meta" class="muted">4 outils de diagnostic</div></section>
+            <section class="card metric-card"><div class="metric-head"><div class="metric-label">Notifications Discord</div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span></div><div id="discord-metric" class="metric-value">Vérification…</div><div id="discord-meta" class="muted">—</div></section>
+          </div>
+
+          <section class="quick-nav" aria-labelledby="quick-nav-title">
+            <div class="quick-heading"><div><p class="eyebrow">RACCOURCIS</p><h2 id="quick-nav-title">Accéder directement à</h2></div><p>Choisissez un espace de travail</p></div>
+            <div class="destination-grid">
+              <button class="destination-card destination-containers" type="button" data-page="containers"><span class="destination-top"><span>01 / INVENTAIRE</span><span class="destination-arrow">↗</span></span><strong>Conteneurs</strong><span>États, diagnostics et actions manuelles.</span></button>
+              <button class="destination-card destination-map" type="button" data-page="topology"><span class="destination-top"><span>02 / INFRASTRUCTURE</span><span class="destination-arrow">↗</span></span><strong>Cartographie</strong><span>Connexions entre conteneurs et réseaux.</span></button>
+              <button class="destination-card destination-incidents" type="button" data-page="incidents"><span class="destination-top"><span>03 / ÉVÉNEMENTS</span><span class="destination-arrow">↗</span></span><strong>Incidents</strong><span>Chronologie et analyses enregistrées.</span></button>
+              <button class="destination-card destination-agents" type="button" data-page="agents"><span class="destination-top"><span>04 / DIAGNOSTIC</span><span class="destination-arrow">↗</span></span><strong>Agents IA</strong><span>Deux chats, deux rôles, une clé partagée.</span></button>
+              <button class="destination-card destination-deploy" type="button" data-page="deploy"><span class="destination-top"><span>05 / ACTION</span><span class="destination-arrow">↗</span></span><strong>Déployer</strong><span>Lancer une image Docker Hub manuellement.</span></button>
+              <button class="destination-card destination-publish" type="button" data-page="publish"><span class="destination-top"><span>06 / DISTRIBUTION</span><span class="destination-arrow">↗</span></span><strong>Publier une image</strong><span>Construire depuis un Dockerfile ou Compose.</span></button>
+            </div>
+          </section>
         </section>
-        <section id="chat-panel-specialist" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-specialist" hidden>
-          <div class="chat-agent-banner">
-            <div id="bot-avatar-specialist" class="bot-avatar-mount"></div>
-            <div class="chat-agent-copy"><h3>Spécialiste Docker</h3><p class="form-help">Répond directement et consulte Docker via MCP en lecture seule. Historique indépendant de l’orchestrateur.</p></div>
-          </div>
-          <div id="specialist-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
-          <form id="specialist-form" class="form-stack">
-            <label for="specialist-question">Votre message</label>
-            <textarea id="specialist-question" maxlength="4000" placeholder="Ex. Quels éléments expliquent le redémarrage du conteneur api-demo ?"></textarea>
-            <div class="toolbar"><button id="specialist-send" type="submit" class="primary">Envoyer au spécialiste</button><span id="specialist-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
-          </form>
-          <div id="specialist-events" class="agent-events" aria-live="polite"></div>
-          <div id="specialist-error" class="notice error" hidden></div>
-        </section>
-      </section>
 
-      <section class="card">
-        <div class="row card-heading"><h2>Connexion IA</h2><span class="badge">Profils sécurisés</span></div>
-        <p class="form-help">Une seule clé API OpenRouter est partagée entre l’orchestrateur et le sous-agent spécialiste. Vous pouvez choisir un modèle distinct pour chaque rôle. Les profils conservent la clé dans le trousseau sécurisé du système.</p>
-        <div class="profile-panel agent-card">
-          <div class="profile-row">
-            <div><label for="agent-profile-select">Profil enregistré</label><select id="agent-profile-select"><option value="">Aucun profil enregistré</option></select></div>
-            <div class="profile-actions"><button id="load-agent-profile" type="button">Charger</button><button id="delete-agent-profile" class="danger" type="button">Supprimer</button></div>
+        <section id="view-containers" class="page-view" data-page-view="containers" hidden>
+          <div class="view-heading"><div><p class="eyebrow">01 / INVENTAIRE</p><h2>Conteneurs</h2><p>État, diagnostics de santé et actions manuelles sur les conteneurs.</p></div><button class="button-dark" type="button" data-page="deploy">+ Déployer une image</button></div>
+          <section class="card">
+            <div class="row card-heading"><h2>Conteneurs visibles</h2><span id="container-count" class="muted">—</span></div>
+            <p id="container-controls-hint" class="form-help" role="status" aria-live="polite"></p>
+            <div id="container-action-feedback" class="notice success" role="status" aria-live="polite" hidden></div>
+            <div class="table-wrap"><table><thead><tr><th>Nom</th><th>État</th><th>Image</th><th>Code</th><th>Démarré</th><th>Actions</th></tr></thead><tbody id="container-list"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody></table></div>
+            <div id="docker-error" class="notice error" hidden></div>
+          </section>
+        </section>
+
+        <section id="view-topology" class="page-view" data-page-view="topology" hidden>
+          <div class="view-heading"><div><p class="eyebrow">02 / INFRASTRUCTURE</p><h2>Cartographie</h2><p>Relations observées entre les conteneurs et leurs réseaux Docker.</p></div><button class="button-dark" type="button" data-page="containers">Voir l’inventaire</button></div>
+          <div class="topology-summary" aria-label="Résumé de l’infrastructure">
+            <article class="topology-stat"><span class="topology-stat-label">CONTENEURS</span><strong id="topology-container-count" class="topology-stat-value">—</strong><span class="topology-stat-note">observés dans l’inventaire</span></article>
+            <article class="topology-stat"><span class="topology-stat-label">ACTIFS</span><strong id="topology-running-count" class="topology-stat-value">—</strong><span class="topology-stat-note">en cours d’exécution</span></article>
+            <article class="topology-stat"><span class="topology-stat-label">ARRÊTÉS</span><strong id="topology-stopped-count" class="topology-stat-value">—</strong><span class="topology-stat-note">ou dans un autre état</span></article>
+            <article class="topology-stat"><span class="topology-stat-label">RÉSEAUX</span><strong id="topology-network-count" class="topology-stat-value">—</strong><span class="topology-stat-note">rattachés aux conteneurs</span></article>
           </div>
-          <div class="profile-row">
-            <div><label for="agent-profile-name">Nom du profil à enregistrer</label><input id="agent-profile-name" maxlength="64" placeholder="Ex. OpenRouter principal"></div>
-            <button id="save-agent-profile" class="primary" type="button">Enregistrer le profil sécurisé</button>
+          <section class="card topology-card">
+            <div class="topology-toolbar">
+              <div><div class="topology-title-row"><h2>Vue des connexions</h2><span id="topology-count" class="count-pill">—</span></div><p class="topology-caption">Les traits relient chaque conteneur aux réseaux déclarés dans son inventaire.</p></div>
+              <label class="topology-search" for="topology-search">Rechercher<input id="topology-search" type="search" placeholder="Nom, image ou réseau" autocomplete="off"></label>
+            </div>
+            <div class="topology-controls">
+              <div class="topology-filters" role="group" aria-label="Filtrer les conteneurs">
+                <button class="topology-filter" type="button" data-topology-filter="all" aria-pressed="true">Tous</button>
+                <button class="topology-filter" type="button" data-topology-filter="running" aria-pressed="false">Actifs</button>
+                <button class="topology-filter" type="button" data-topology-filter="stopped" aria-pressed="false">Arrêtés</button>
+              </div>
+              <div class="topology-legend" aria-label="Légende">
+                <span class="topology-legend-item"><span class="topology-key"></span>Actif</span>
+                <span class="topology-legend-item"><span class="topology-key stopped"></span>Arrêté</span>
+                <span class="topology-legend-item"><span class="topology-key network"></span>Réseau Docker</span>
+              </div>
+            </div>
+            <div class="topology-map-scroll"><svg id="topology-diagram" role="img" aria-label="Cartographie des conteneurs et réseaux Docker"></svg></div>
+            <p id="topology-empty" class="topology-empty" hidden></p>
+            <p class="topology-footnote">La vue représente uniquement les conteneurs et réseaux remontés par le moteur Docker; elle n’affiche pas les réseaux sans conteneur connecté.</p>
+          </section>
+        </section>
+
+        <section id="view-incidents" class="page-view" data-page-view="incidents" hidden>
+          <div class="view-heading"><div><p class="eyebrow">02 / ÉVÉNEMENTS</p><h2>Incidents observés</h2><p>Consultez les transitions, les preuves et les diagnostics disponibles.</p></div><span id="incident-count" class="count-pill">— incidents</span></div>
+          <div class="incident-layout">
+            <section class="card">
+              <div class="row card-heading"><h2>Chronologie</h2><span class="muted">Plus récents en premier</span></div>
+              <div id="incident-list" class="list"><div class="empty">Chargement…</div></div>
+            </section>
+            <section class="card incident-detail-card">
+              <div class="row card-heading"><h2>Détail de l’incident</h2><span class="detail-mark">LECTURE SEULE</span></div>
+              <div id="incident-detail" class="detail"><p class="empty">Sélectionnez un incident pour consulter sa chronologie et son analyse.</p></div>
+            </section>
           </div>
-          <p class="form-help">En mettant à jour un profil déjà migré, laisser la clé vide la conserve. Un ancien profil contenant deux clés différentes demande une nouvelle clé partagée.</p>
-        </div>
-        <div class="agent-card form-stack">
-          <strong>Clé OpenRouter partagée</strong>
-          <div><label for="openrouter-key">Clé API (vide = garder la clé partagée déjà configurée)</label><input id="openrouter-key" type="password" autocomplete="new-password"></div>
-          <p class="form-help">La clé n’est jamais renvoyée par l’API. Chaque réponse est plafonnée à 512 tokens pour limiter les coûts.</p>
-        </div>
-        <div class="agent-grid">
-          <div class="agent-card form-stack">
-            <strong>Agent orchestrateur</strong>
-            <p class="form-help">Synthétise les constats et répond à la question.</p>
-            <div><label for="coordinator-model">Modèle OpenRouter</label><input id="coordinator-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div>
+        </section>
+
+        <section id="view-agents" class="page-view" data-page-view="agents" hidden>
+          <div class="view-heading"><div><p class="eyebrow">03 / DIAGNOSTIC</p><h2>Conversations IA</h2><p>Des échanges distincts, avec des historiques indépendants.</p></div><span class="read-only-pill">MCP en lecture seule</span></div>
+          <section class="card assistant-card">
+            <div class="row card-heading"><h2>Choisir un interlocuteur</h2><span class="badge">Historiques séparés</span></div>
+            <div class="chat-tabs" role="tablist" aria-label="Choisir un agent">
+              <button id="chat-tab-orchestrator" class="chat-tab" type="button" role="tab" aria-selected="true" aria-controls="chat-panel-orchestrator">Orchestrateur</button>
+              <button id="chat-tab-specialist" class="chat-tab" type="button" role="tab" aria-selected="false" aria-controls="chat-panel-specialist" tabindex="-1">Spécialiste Docker</button>
+            </div>
+            <p class="form-help">Ne saisissez pas de mots de passe, clés API, jetons, adresses e-mail, numéros de téléphone ou autres données personnelles. Les formats courants sont bloqués, mais aucun filtre ne peut tout détecter.</p>
+            <section id="chat-panel-orchestrator" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-orchestrator">
+              <div class="chat-agent-banner"><div id="bot-avatar-orchestrator" class="bot-avatar-mount"></div><div class="chat-agent-copy"><h3>Orchestrateur</h3><p class="form-help">Coordonne l’analyse complète avec le spécialiste. Historique indépendant de l’autre onglet.</p></div></div>
+              <section class="agent-observability" aria-label="Déroulement de la tâche de l’orchestrateur">
+                <div class="agent-observability-heading"><h4>Parcours de cette tâche</h4><span id="orchestrator-flow-status" class="muted">En attente d’une tâche</span></div>
+                <p class="agent-flow-caption">Le spécialiste collecte les éléments; le hook filtre les outils Docker avant leurs appels MCP en lecture seule. L’orchestrateur synthétise ensuite le rapport.</p>
+                <div id="orchestrator-flow" class="agent-flow" role="list" aria-label="Étapes de l’analyse orchestrée">
+                  <div class="agent-flow-node" data-flow-step="specialist" role="listitem" data-status="pending"><span class="agent-flow-label">Spécialiste</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="hook" role="listitem" data-status="pending"><span class="agent-flow-label">Hook lecture seule</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="tool" role="listitem" data-status="pending"><span class="agent-flow-label">Outil Pi</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="mcp" role="listitem" data-status="pending"><span class="agent-flow-label">Serveur MCP</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="docker" role="listitem" data-status="pending"><span class="agent-flow-label">Docker · lecture</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="orchestrator" role="listitem" data-status="pending"><span class="agent-flow-label">Orchestrateur</span><span class="agent-flow-status">En attente</span></div>
+                </div>
+                <div class="agent-activity-heading"><h4>Événements observés</h4><span id="orchestrator-event-count" class="muted">0 événement</span></div>
+                <div id="orchestrator-events" class="agent-events" role="log" aria-live="polite" aria-relevant="additions text"><p class="empty">Les hooks, outils Pi et appels MCP apparaîtront ici au lancement d’une tâche.</p></div>
+              </section>
+              <div id="orchestrator-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
+              <form id="orchestrator-form" class="form-stack">
+                <label for="orchestrator-question">Votre message</label>
+                <textarea id="orchestrator-question" maxlength="4000" placeholder="Ex. Pourquoi le conteneur api-demo s’est-il arrêté ? Vérifiez ses logs et ses ressources."></textarea>
+                <div class="toolbar"><button id="orchestrator-send" type="submit" class="primary">Envoyer à l’orchestrateur</button><span id="orchestrator-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
+              </form>
+              <div id="orchestrator-error" class="notice error" hidden></div>
+            </section>
+            <section id="chat-panel-specialist" class="chat-panel" role="tabpanel" aria-labelledby="chat-tab-specialist" hidden>
+              <div class="chat-agent-banner"><div id="bot-avatar-specialist" class="bot-avatar-mount"></div><div class="chat-agent-copy"><h3>Spécialiste Docker</h3><p class="form-help">Répond directement et consulte Docker via MCP en lecture seule. Historique indépendant de l’orchestrateur.</p></div></div>
+              <section class="agent-observability" aria-label="Déroulement de la tâche du spécialiste">
+                <div class="agent-observability-heading"><h4>Parcours de cette tâche</h4><span id="specialist-flow-status" class="muted">En attente d’une tâche</span></div>
+                <p class="agent-flow-caption">Les étapes sont mises à jour à partir des événements reçus de Pi, du hook de sécurité et du pont MCP.</p>
+                <div id="specialist-flow" class="agent-flow" role="list" aria-label="Étapes du diagnostic spécialiste">
+                  <div class="agent-flow-node" data-flow-step="specialist" role="listitem" data-status="pending"><span class="agent-flow-label">Spécialiste</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="hook" role="listitem" data-status="pending"><span class="agent-flow-label">Hook lecture seule</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="tool" role="listitem" data-status="pending"><span class="agent-flow-label">Outil Pi</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="mcp" role="listitem" data-status="pending"><span class="agent-flow-label">Serveur MCP</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="docker" role="listitem" data-status="pending"><span class="agent-flow-label">Docker · lecture</span><span class="agent-flow-status">En attente</span></div>
+                  <div class="agent-flow-node" data-flow-step="orchestrator" role="listitem" data-status="skipped"><span class="agent-flow-label">Orchestrateur</span><span class="agent-flow-status">Non sollicité</span></div>
+                </div>
+                <div class="agent-activity-heading"><h4>Événements observés</h4><span id="specialist-event-count" class="muted">0 événement</span></div>
+                <div id="specialist-events" class="agent-events" role="log" aria-live="polite" aria-relevant="additions text"><p class="empty">Les hooks, outils Pi et appels MCP apparaîtront ici au lancement d’une tâche.</p></div>
+              </section>
+              <div id="specialist-messages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
+              <form id="specialist-form" class="form-stack">
+                <label for="specialist-question">Votre message</label>
+                <textarea id="specialist-question" maxlength="4000" placeholder="Ex. Quels éléments expliquent le redémarrage du conteneur api-demo ?"></textarea>
+                <div class="toolbar"><button id="specialist-send" type="submit" class="primary">Envoyer au spécialiste</button><span id="specialist-status" class="muted">Configurez une clé OpenRouter partagée pour commencer.</span></div>
+              </form>
+              <div id="specialist-error" class="notice error" hidden></div>
+            </section>
+          </section>
+        </section>
+
+        <section id="view-deploy" class="page-view" data-page-view="deploy" hidden>
+          <div class="view-heading"><div><p class="eyebrow">04 / ACTION MANUELLE</p><h2>Déployer un conteneur</h2><p>Lancer une image Docker Hub avec des limites de ressources et sans privilèges.</p></div><span class="read-only-pill">Déclenché par l’opérateur</span></div>
+          <section class="card form-card">
+            <div class="form-card-heading"><span class="form-step">01</span><div><h2>Image à démarrer</h2><p>Un nom suffit, le tag <code>latest</code> est utilisé par défaut.</p></div></div>
+            <form id="deploy-form" class="form-stack">
+              <div><label for="deploy-image">Nom de l’image Docker Hub</label><input id="deploy-image" name="image" maxlength="255" placeholder="nginx:alpine" autocomplete="off" spellcheck="false" required></div>
+              <div class="safety-note"><strong>Garde-fous actifs</strong><p>Sans volumes ni privilèges · 512 Mo de mémoire · 1 CPU maximum · ports publiés sur <code>127.0.0.1</code>. Les images nécessitant des variables ou volumes ne pourront pas être configurées ici.</p></div>
+              <div class="toolbar"><button id="deploy-button" class="primary" type="submit" disabled>Télécharger et démarrer</button><span id="deploy-status" class="muted">En attente du moteur Docker.</span></div>
+            </form>
+            <p id="deploy-result" class="form-help" aria-live="polite"></p>
+            <div id="deploy-error" class="notice error" hidden></div>
+          </section>
+        </section>
+
+        <section id="view-publish" class="page-view" data-page-view="publish" hidden>
+          <div class="view-heading"><div><p class="eyebrow">05 / DISTRIBUTION</p><h2>Publier sur Docker Hub</h2><p>Construire et publier une image à partir d’un projet fourni en archive ZIP.</p></div><span class="read-only-pill">Confirmation requise</span></div>
+          <section class="card form-card">
+            <div class="form-card-heading"><span class="form-step">01</span><div><h2>Source et destination</h2><p>Dockerfile pour une image, ou Compose pour plusieurs services.</p></div></div>
+            <form id="publish-form" class="form-stack">
+              <div class="two-col">
+                <div><label for="publish-mode">Type de build</label><select id="publish-mode" name="build_mode"><option value="dockerfile">Dockerfile · une image</option><option value="compose">Docker Compose · plusieurs images</option></select></div>
+                <div><label for="publish-archive">Archive ZIP du projet (50 Mo max)</label><input id="publish-archive" name="archive" type="file" accept=".zip,application/zip" required></div>
+              </div>
+              <div id="publish-dockerfile-row"><label for="publish-dockerfile">Chemin du Dockerfile dans le ZIP</label><input id="publish-dockerfile" name="dockerfile_path" value="Dockerfile" maxlength="240" required></div>
+              <div id="publish-compose-row" hidden><label for="publish-compose">Chemin du fichier Compose dans le ZIP</label><input id="publish-compose" name="compose_path" value="compose.yaml" maxlength="240"></div>
+              <div class="two-col">
+                <div><label for="publish-username">Compte Docker Hub (connexion)</label><input id="publish-username" name="username" maxlength="128" autocomplete="username" required></div>
+                <div><label for="publish-namespace">Compte ou organisation de destination</label><input id="publish-namespace" name="namespace" maxlength="128" placeholder="mon-compte" autocomplete="off" required></div>
+              </div>
+              <div class="two-col">
+                <div><label for="publish-repository">Dépôt Docker Hub</label><input id="publish-repository" name="repository" maxlength="255" placeholder="mon-application" autocomplete="off" required></div>
+                <div><label for="publish-tag">Tag</label><input id="publish-tag" name="tag" maxlength="128" value="latest" required></div>
+              </div>
+              <div><label for="publish-token">Jeton d’accès Docker Hub</label><input id="publish-token" name="access_token" type="password" maxlength="1000" autocomplete="new-password" required></div>
+              <p class="form-help">Le jeton est temporaire, transmis via l’entrée standard et jamais sauvegardé. Les dépôts de destination doivent exister. En mode Compose, chaque service avec <code>build</code> est publié sous <code>namespace/dépôt-service:tag</code>.</p>
+              <div class="notice">Le build exécute les instructions de vos Dockerfile. N’incluez aucun secret dans l’archive ZIP.</div>
+              <label class="checkbox-row"><input id="publish-confirmed" name="confirmed" type="checkbox" value="true" required><span>Je confirme le build et la publication des images Docker Hub indiquées.</span></label>
+              <div class="toolbar"><button id="publish-button" class="primary" type="submit" disabled>Construire et publier</button><span id="publish-status" class="muted">En attente du moteur Docker.</span></div>
+            </form>
+            <p id="publish-result" class="form-help" aria-live="polite"></p>
+            <div id="publish-error" class="notice error" hidden></div>
+          </section>
+        </section>
+
+        <section id="view-settings" class="page-view" data-page-view="settings" hidden>
+          <div class="view-heading"><div><p class="eyebrow">06 / CONFIGURATION</p><h2>Réglages des agents</h2><p>Gérer le profil OpenRouter et le modèle affecté à chaque rôle.</p></div><span class="read-only-pill">Clé stockée de façon sécurisée</span></div>
+          <div class="settings-layout">
+            <section class="card">
+              <div class="row card-heading"><h2>Connexion IA</h2><span class="badge">Profils sécurisés</span></div>
+              <p class="form-help">Une seule clé API OpenRouter est partagée entre l’orchestrateur et le spécialiste. Les profils conservent la clé dans le trousseau sécurisé du système.</p>
+              <div class="profile-panel agent-card">
+                <div class="profile-row">
+                  <div><label for="agent-profile-select">Profil enregistré</label><select id="agent-profile-select"><option value="">Aucun profil enregistré</option></select></div>
+                  <div class="profile-actions"><button id="load-agent-profile" type="button">Charger</button><button id="delete-agent-profile" class="danger" type="button">Supprimer</button></div>
+                </div>
+                <div class="profile-row">
+                  <div><label for="agent-profile-name">Nom du profil à enregistrer</label><input id="agent-profile-name" maxlength="64" placeholder="Ex. OpenRouter principal"></div>
+                  <button id="save-agent-profile" class="primary" type="button">Enregistrer le profil sécurisé</button>
+                </div>
+                <p class="form-help">En mettant à jour un profil déjà migré, laisser la clé vide la conserve. Un ancien profil contenant deux clés différentes demande une nouvelle clé partagée.</p>
+              </div>
+              <div class="agent-card form-stack">
+                <strong>Clé OpenRouter partagée</strong>
+                <div><label for="openrouter-key">Clé API (vide = garder la clé déjà configurée)</label><input id="openrouter-key" type="password" autocomplete="new-password"></div>
+                <p class="form-help">La clé n’est jamais renvoyée par l’API. Chaque réponse est plafonnée à 512 tokens.</p>
+              </div>
+              <div class="agent-grid">
+                <div class="agent-card form-stack"><strong>Agent orchestrateur</strong><p class="form-help">Synthétise les constats et répond à la question.</p><div><label for="coordinator-model">Modèle OpenRouter</label><input id="coordinator-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div></div>
+                <div class="agent-card form-stack"><strong>Sous-agent spécialiste Docker</strong><p class="form-help">Inspecte l’inventaire, les journaux, les statistiques et la santé.</p><div><label for="specialist-model">Modèle OpenRouter</label><input id="specialist-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div></div>
+              </div>
+              <div class="toolbar"><button id="save-agent-config">Enregistrer en mémoire seulement</button><span id="agent-config-status" class="muted"></span></div>
+              <div id="agent-config-error" class="notice error" hidden></div>
+            </section>
+            <aside class="card security-card">
+              <p class="eyebrow">GARDE-FOUS</p><h2>Des agents qui observent, pas qui agissent.</h2>
+              <p>Les agents et outils MCP restent en lecture seule. Les redémarrages sont déclenchés uniquement par une action explicite dans l’inventaire.</p>
+              <div class="security-rule"><span>01</span><div><strong>Diagnostic sans exécution</strong><small>État du healthcheck Docker, code de sortie et compteur de redémarrages; aucun shell dans les conteneurs.</small></div></div>
+              <div class="security-rule"><span>02</span><div><strong>Clé protégée</strong><small>Trousseau système; jamais enregistrée dans SQLite ou renvoyée par l’API.</small></div></div>
+              <a class="docs-link settings-docs" href="/docs">Consulter l’API <span aria-hidden="true">↗</span></a>
+            </aside>
           </div>
-          <div class="agent-card form-stack">
-            <strong>Sous-agent spécialiste Docker</strong>
-            <p class="form-help">Inspecte l’inventaire, les journaux, les statistiques et l’état de santé.</p>
-            <div><label for="specialist-model">Modèle OpenRouter</label><input id="specialist-model" maxlength="120" value="nvidia/nemotron-3.5-lightning:free"></div>
-          </div>
-        </div>
-        <div class="toolbar"><button id="save-agent-config">Enregistrer en mémoire seulement</button><span id="agent-config-status" class="muted"></span></div>
-        <div id="agent-config-error" class="notice error" hidden></div>
-      </section>
+        </section>
+        <footer class="app-footer"><span>DockWatch · supervision locale Docker</span><span>Aucune remédiation automatique n’est activée.</span></footer>
+      </main>
     </div>
-    <footer><span>Les agents et MCP restent en lecture seule. Un déploiement ponctuel nécessite une action explicite; aucune remédiation automatique n’est activée.</span><a href="/docs">Documentation de l’API ↗</a></footer>
-  </main>
+  </div>
   <script src="/static/agent-avatars.js" defer></script>
   <script>
     const state = {
       health: null, agentConfig: null, sharedKeyConfigured: false, containers: [], incidents: [], selectedIncident: null,
-      refreshTimer: null, activeAgentRun: null, chats: { orchestrator: { messages: [], status: "" }, specialist: { messages: [], status: "" } },
-      deploying: false, publishing: false, publishStatusMessage: "",
+      refreshTimer: null, activeAgentRun: null, containerDiagnostics: {}, containerBusy: new Set(),
+      chats: { orchestrator: { messages: [], status: "" }, specialist: { messages: [], status: "" } },
+      deploying: false, publishing: false, publishStatusMessage: "", topologyFilter: "all",
     };
     const chatRoles = ["orchestrator", "specialist"];
     const $ = (id) => document.getElementById(id);
+    const pageMetadata = {
+      overview: { title: "Vue d’ensemble", kicker: "SYNTHÈSE", description: "Le signal utile sur votre flotte Docker." },
+      containers: { title: "Conteneurs", kicker: "INVENTAIRE", description: "État, diagnostics de santé et actions manuelles sur les conteneurs." },
+      topology: { title: "Cartographie", kicker: "INFRASTRUCTURE", description: "Relations observées entre conteneurs et réseaux Docker." },
+      incidents: { title: "Incidents", kicker: "ÉVÉNEMENTS", description: "Chronologie, preuves et analyses disponibles." },
+      agents: { title: "Agents IA", kicker: "DIAGNOSTIC", description: "Deux interlocuteurs spécialisés, des historiques séparés." },
+      deploy: { title: "Déployer", kicker: "ACTION MANUELLE", description: "Démarrer une image Docker Hub à votre demande." },
+      publish: { title: "Publier une image", kicker: "DISTRIBUTION", description: "Construire puis publier vos images Docker Hub." },
+      settings: { title: "Réglages IA", kicker: "CONFIGURATION", description: "Profils sécurisés et modèles des agents." },
+    };
+
+    function closeMobileNavigation() {
+      $("app-shell").classList.remove("nav-open");
+      $("nav-toggle").setAttribute("aria-expanded", "false");
+      $("nav-toggle").setAttribute("aria-label", "Ouvrir la navigation");
+    }
+
+    function navigateToPage(pageId, addHistory = true) {
+      const page = pageMetadata[pageId] ? pageId : "overview";
+      document.querySelectorAll("[data-page-view]").forEach((view) => {
+        view.hidden = view.dataset.pageView !== page;
+      });
+      document.querySelectorAll(".nav-link[data-page]").forEach((link) => {
+        const active = link.dataset.page === page;
+        link.classList.toggle("active", active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      $("page-title").textContent = pageMetadata[page].title;
+      $("page-kicker").textContent = pageMetadata[page].kicker;
+      $("page-description").textContent = pageMetadata[page].description;
+      if (addHistory && window.location.hash !== `#${page}`) {
+        window.history.pushState({ page }, "", `#${page}`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      closeMobileNavigation();
+    }
+
+    document.querySelectorAll("[data-page]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        navigateToPage(link.dataset.page);
+      });
+    });
+    $("nav-toggle").addEventListener("click", () => {
+      const isOpen = $("app-shell").classList.toggle("nav-open");
+      $("nav-toggle").setAttribute("aria-expanded", String(isOpen));
+      $("nav-toggle").setAttribute("aria-label", isOpen ? "Fermer la navigation" : "Ouvrir la navigation");
+    });
+    $("sidebar-backdrop").addEventListener("click", closeMobileNavigation);
+    window.addEventListener("popstate", () => navigateToPage(window.location.hash.slice(1), false));
+    document.querySelectorAll("[data-topology-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.topologyFilter = button.dataset.topologyFilter;
+        document.querySelectorAll("[data-topology-filter]").forEach((filter) => {
+          filter.setAttribute("aria-pressed", String(filter === button));
+        });
+        renderTopologyMap(state.containers);
+      });
+    });
+    $("topology-search").addEventListener("input", () => renderTopologyMap(state.containers));
+    navigateToPage(window.location.hash.slice(1), false);
 
     function node(tag, text, className) {
       const element = document.createElement(tag);
@@ -338,6 +851,39 @@
       const box = $(id);
       box.textContent = message || "";
       box.hidden = !message;
+    }
+    const privateChatPatterns = [
+      /\b(?:authorization\s*:\s*bearer|bearer)\s+[a-z0-9._~+/=-]{8,}/i,
+      /\bauthorization\s*:\s*basic\s+[a-z0-9+/=]{12,}/i,
+      /\b[a-z0-9_-]*(?:api[\s_-]?key|access[\s_-]?token|refresh[\s_-]?token|password|passwd|passphrase|pwd|secret|token|credential(?:s)?|private[\s_-]?key|pin)[a-z0-9_-]*\b\s*[:=]\s*(?:["'`][^\r\n"'`]{4,}["'`]|[^\s,;]{4,})/i,
+      /\b(?:(?:my|mon|ma|mes)\s+)?(?:password|passwd|passphrase|pwd|mot\s+de\s+passe|api[\s_-]?key|clé\s+(?:api|privée))\s+(?:is|est)\s+(?:["'`][^\r\n"'`]{4,}["'`]|[^\s,;]{4,})/i,
+      /\b(?:sk-or-v1-|sk-ant-|sk-proj-|ghp_|github_pat_|gho_|ghu_|ghs_|ghr_|glpat-|AKIA|AIza|xox[baprs]-|xapp-|sk_live_|rk_live_)[a-z0-9_-]{8,}\b/i,
+      /-----BEGIN [A-Z ]*PRIVATE KEY-----/i,
+      /\beyj[a-z0-9_-]{12,}\.[a-z0-9_-]{8,}\.[a-z0-9_-]{8,}\b/i,
+      /\b[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:[^/\s@]+@/i,
+      /(?<![\w.+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}(?![\w.-])/i,
+      /(?<!\d)(?:\+33[ .-]?(?:\(0\)[ .-]?)?|0)[1-9](?:[ .-]?\d{2}){4}(?!\d)/,
+      /(?<!\d)(?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4}(?!\d)/,
+      /(?<!\w)\+\d{1,3}(?:[ .()-]*\d){7,14}(?!\d)/,
+    ];
+    function containsPrivateChatData(value) {
+      if (privateChatPatterns.some((pattern) => pattern.test(value))) return true;
+      const cardPattern = /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g;
+      for (const match of value.matchAll(cardPattern)) {
+        const digits = match[0].replace(/\D/g, "");
+        if (digits.length < 13 || digits.length > 19) continue;
+        let checksum = 0;
+        [...digits].reverse().forEach((character, index) => {
+          let digit = Number(character);
+          if (index % 2) {
+            digit *= 2;
+            if (digit > 9) digit -= 9;
+          }
+          checksum += digit;
+        });
+        if (checksum % 10 === 0) return true;
+      }
+      return false;
     }
     function updateChatAvatar(role, avatarState) {
       if (typeof window.setChatAvatarState === "function") {
@@ -390,6 +936,14 @@
       const mode = simulated ? "SIMULATION" : "MODE RÉEL";
       const docker = health.docker || {};
       const dockerConnected = docker.status === "connected" || docker.status === "simulated";
+      const containerControls = health.container_controls;
+      $("container-controls-hint").textContent = !containerControls
+        ? "Redémarrez l’API pour charger les actions des conteneurs."
+        : simulated
+          ? "Relance et diagnostic Docker désactivés en mode simulation."
+          : docker.status === "connected"
+            ? "Les actions sont manuelles. Le diagnostic lit le dernier healthcheck Docker sans exécuter de commande dans le conteneur."
+            : "En attente d’une connexion au moteur Docker.";
       const deployButton = $("deploy-button");
       if (deployButton) {
         const deployEnabled = health.container_deployment?.enabled === true && !simulated && docker.status === "connected";
@@ -447,101 +1001,316 @@
       const body = $("container-list");
       body.replaceChildren();
       if (!state.containers.length) {
-        const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 5; cell.className = "empty";
+        const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 6; cell.className = "empty";
         cell.textContent = state.health?.simulated ? "Le scénario simulé crée son incident à la demande." : "Aucun conteneur visible.";
+      }
+      const currentContainerIds = new Set(state.containers.map((item) => String(item.id || "")));
+      for (const containerId of Object.keys(state.containerDiagnostics)) {
+        if (!currentContainerIds.has(containerId)) delete state.containerDiagnostics[containerId];
       }
       for (const item of state.containers) {
         const row = body.insertRow();
-        row.insertCell().append(node("span", item.name || item.id || "Inconnu", "name"));
+        const containerId = String(item.id || "");
+        const containerName = item.name || containerId || "Inconnu";
+        row.insertCell().append(node("span", containerName, "name"));
         const stateCell = row.insertCell(); const value = String(item.state || item.status || "inconnu");
         stateCell.append(node("span", value, `badge ${value === "running" ? "good" : "warn"}`));
         row.insertCell().textContent = item.image || "Image inconnue";
         row.insertCell().textContent = item.exit_code === null || item.exit_code === undefined ? "—" : String(item.exit_code);
         row.insertCell().textContent = dateLabel(item.started_at);
+        const actionsCell = row.insertCell();
+        actionsCell.className = "container-actions-cell";
+        const actions = node("div", undefined, "container-actions");
+        const controls = state.health?.container_controls?.enabled === true
+          && !state.health?.simulated
+          && state.health?.docker?.status === "connected";
+        const busy = state.containerBusy.has(containerId);
+        const existingDiagnosis = state.containerDiagnostics[containerId];
+        const diagnosticLabel = busy ? "En cours…" : existingDiagnosis?.error ? "Réessayer" : existingDiagnosis ? "Actualiser" : "Diagnostiquer";
+        const diagnosticButton = node("button", diagnosticLabel, "container-action");
+        diagnosticButton.type = "button";
+        diagnosticButton.disabled = !controls || busy;
+        diagnosticButton.setAttribute("aria-label", `Diagnostiquer ${containerName}`);
+        const restartLabel = value.toLowerCase() === "running" ? "Redémarrer" : "Démarrer";
+        const restartButton = node("button", busy ? "En cours…" : restartLabel, "container-action");
+        restartButton.type = "button";
+        restartButton.disabled = !controls || busy;
+        restartButton.setAttribute("aria-label", `${value.toLowerCase() === "running" ? "Redémarrer" : "Démarrer"} ${containerName}`);
+        diagnosticButton.addEventListener("click", async () => {
+          if (state.containerBusy.has(containerId)) return;
+          state.containerBusy.add(containerId);
+          renderContainers(state.containers);
+          try {
+            state.containerDiagnostics[containerId] = await requestJson(`/api/containers/${encodeURIComponent(containerId)}/diagnostics`);
+          } catch (error) {
+            state.containerDiagnostics[containerId] = { error: error.message };
+          } finally {
+            state.containerBusy.delete(containerId);
+            renderContainers(state.containers);
+          }
+        });
+        restartButton.addEventListener("click", async () => {
+          if (state.containerBusy.has(containerId)) return;
+          const action = value.toLowerCase() === "running" ? "redémarrer" : "démarrer";
+          if (!window.confirm(`Confirmer l’action « ${action} » pour ${containerName} ?`)) return;
+          state.containerBusy.add(containerId);
+          delete state.containerDiagnostics[containerId];
+          $("container-action-feedback").hidden = true;
+          renderContainers(state.containers);
+          try {
+            const result = await requestJson(`/api/containers/${encodeURIComponent(containerId)}/restart`, { method: "POST" });
+            const actionLabel = result.action === "started" ? "démarré" : "redémarré";
+            showContainerActionFeedback(`${result.name} a été ${actionLabel}.`, false);
+            await refreshAll();
+          } catch (error) {
+            showContainerActionFeedback(error.message, true);
+          } finally {
+            state.containerBusy.delete(containerId);
+            renderContainers(state.containers);
+          }
+        });
+        actions.append(diagnosticButton, restartButton);
+        const diagnosis = state.containerDiagnostics[containerId];
+        if (diagnosis) {
+          const output = node("div", undefined, "container-diagnostic");
+          if (diagnosis.error) {
+            output.append(node("span", diagnosis.error, "notice error"));
+          } else {
+            const labels = { healthy: "Sain", unhealthy: "Non sain", starting: "Contrôle en cours", not_configured: "Healthcheck absent", unknown: "Résultat indisponible" };
+            const severity = diagnosis.health_status === "healthy" ? "good" : diagnosis.health_status === "unhealthy" ? "bad" : "warn";
+            const heading = node("div", undefined, "container-diagnostic-heading");
+            heading.append(node("span", labels[diagnosis.health_status] || "État inconnu", `badge ${severity}`), node("span", diagnosis.summary));
+            const details = [`Vérifié ${dateLabel(diagnosis.checked_at)}`, `${diagnosis.restart_count} redémarrage${diagnosis.restart_count === 1 ? "" : "s"}`];
+            if (diagnosis.exit_code !== null && diagnosis.exit_code !== undefined) details.push(`code ${diagnosis.exit_code}`);
+            if (diagnosis.oom_killed) details.push("OOM");
+            output.append(heading, node("span", details.join(" · "), "container-diagnostic-meta"));
+          }
+          actionsCell.append(actions, output);
+        } else {
+          actionsCell.append(actions);
+        }
       }
-      renderInfrastructure(state.containers);
+      renderTopologyMap(state.containers);
     }
 
-    function renderInfrastructure(items) {
-      const svg = $("infra-diagram");
+    function showContainerActionFeedback(message, isError) {
+      const feedback = $("container-action-feedback");
+      feedback.textContent = message;
+      feedback.classList.toggle("error", isError);
+      feedback.classList.toggle("success", !isError);
+      feedback.hidden = !message;
+    }
+
+    function renderTopologyMap(items) {
+      const svg = $("topology-diagram");
       const create = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
-      const containers = [...items].sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
-      const networks = [...new Set(containers.flatMap((item) => Array.isArray(item.networks) ? item.networks : []))]
+      const allContainers = Array.isArray(items) ? items : [];
+      const containerNetworks = (item) => Array.isArray(item.networks) ? item.networks : [];
+      const isRunning = (item) => String(item.state || item.status).toLowerCase() === "running";
+      const allNetworks = [...new Set(allContainers.flatMap(containerNetworks))]
         .sort((a, b) => String(a).localeCompare(String(b)));
-      const width = 720;
-      const rowHeight = 94;
-      const height = Math.max(210, 54 + Math.max(containers.length, networks.length) * rowHeight);
+      $("topology-container-count").textContent = String(allContainers.length);
+      $("topology-running-count").textContent = String(allContainers.filter(isRunning).length);
+      $("topology-stopped-count").textContent = String(allContainers.filter((item) => !isRunning(item)).length);
+      $("topology-network-count").textContent = String(allNetworks.length);
+
+      const search = $("topology-search").value.trim().toLocaleLowerCase("fr");
+      const containers = allContainers.filter((item) => {
+        const statusMatches = state.topologyFilter === "all"
+          || (state.topologyFilter === "running" ? isRunning(item) : !isRunning(item));
+        const searchable = [item.name, item.id, item.image, ...containerNetworks(item)]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase("fr");
+        return statusMatches && (!search || searchable.includes(search));
+      }).sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+      const networks = [...new Set(containers.flatMap(containerNetworks))]
+        .sort((a, b) => String(a).localeCompare(String(b)));
+      const isolatedContainers = containers.filter((item) => containerNetworks(item).length === 0);
+      const width = 1120;
+      const top = 58;
+      const rowHeight = 104;
+      const nodeHeight = 76;
+      const containerX = 34;
+      const containerWidth = 354;
+      const networkX = 748;
+      const networkWidth = 338;
+      const rightNodeCount = networks.length + (isolatedContainers.length ? 1 : 0);
+      const rowCount = Math.max(containers.length, rightNodeCount, 1);
+      const height = Math.max(246, top + rowCount * rowHeight + 24);
       svg.replaceChildren();
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
-      $("infra-count").textContent = `${containers.length} conteneur${containers.length === 1 ? "" : "s"} · ${networks.length} réseau${networks.length === 1 ? "" : "x"}`;
-      $("infra-empty").hidden = containers.length > 0;
-      if (!containers.length) return;
+      $("topology-count").textContent = `${containers.length} conteneur${containers.length === 1 ? "" : "s"} · ${networks.length} réseau${networks.length === 1 ? "" : "x"}`;
+      const empty = $("topology-empty");
+      empty.hidden = containers.length > 0;
+      if (!containers.length) {
+        empty.textContent = allContainers.length
+          ? "Aucun conteneur ne correspond à cette recherche ou à ce filtre."
+          : "Aucun conteneur n’est présent dans l’inventaire Docker.";
+        svg.setAttribute("aria-label", empty.textContent);
+        return;
+      }
 
-      const containerY = new Map(containers.map((item, index) => [item.id, 26 + index * rowHeight]));
-      const networkY = new Map(networks.map((name, index) => [name, 26 + index * rowHeight]));
+      const title = create("title");
+      title.textContent = "Cartographie des conteneurs et réseaux Docker";
+      svg.append(title);
+      const heading = (text, x) => {
+        const label = create("text");
+        label.setAttribute("x", String(x));
+        label.setAttribute("y", "35");
+        label.setAttribute("fill", "#7d8b7f");
+        label.setAttribute("font-size", "10");
+        label.setAttribute("font-weight", "700");
+        label.setAttribute("letter-spacing", "1.1");
+        label.textContent = text;
+        svg.append(label);
+      };
+      heading(`CONTENEURS · ${containers.length}`, containerX);
+      heading(`RÉSEAUX · ${networks.length}`, networkX);
+
+      const containerY = new Map(containers.map((item, index) => [item, top + index * rowHeight]));
+      const networkY = new Map(networks.map((name, index) => [name, top + index * rowHeight]));
+      const isolatedY = top + networks.length * rowHeight;
       for (const item of containers) {
-        for (const network of (Array.isArray(item.networks) ? item.networks : [])) {
+        const attachedNetworks = containerNetworks(item);
+        for (const network of attachedNetworks) {
           const line = create("path");
-          const fromY = containerY.get(item.id) + 32;
-          const toY = networkY.get(network) + 35;
-          line.setAttribute("d", `M 294 ${fromY} C 345 ${fromY}, 370 ${toY}, 424 ${toY}`);
+          const fromY = containerY.get(item) + nodeHeight / 2;
+          const toY = networkY.get(network) + nodeHeight / 2;
+          line.setAttribute("d", `M ${containerX + containerWidth} ${fromY} C 505 ${fromY}, 628 ${toY}, ${networkX} ${toY}`);
           line.setAttribute("fill", "none");
-          line.setAttribute("stroke", "#a9c5b5");
-          line.setAttribute("stroke-width", "2");
+          line.setAttribute("stroke", "#a9bca6");
+          line.setAttribute("stroke-width", "1.7");
+          line.setAttribute("opacity", ".72");
+          svg.append(line);
+        }
+        if (!attachedNetworks.length) {
+          const line = create("path");
+          const fromY = containerY.get(item) + nodeHeight / 2;
+          const toY = isolatedY + nodeHeight / 2;
+          line.setAttribute("d", `M ${containerX + containerWidth} ${fromY} C 505 ${fromY}, 628 ${toY}, ${networkX} ${toY}`);
+          line.setAttribute("fill", "none");
+          line.setAttribute("stroke", "#d0b587");
+          line.setAttribute("stroke-width", "1.7");
+          line.setAttribute("stroke-dasharray", "5 5");
+          line.setAttribute("opacity", ".8");
           svg.append(line);
         }
       }
       for (const item of containers) {
-        const y = containerY.get(item.id);
-        const running = String(item.state || item.status).toLowerCase() === "running";
+        const y = containerY.get(item);
+        const running = isRunning(item);
+        const status = String(item.state || item.status || "inconnu").toUpperCase();
+        const name = String(item.name || item.id || "Conteneur");
+        const image = String(item.image || "Image non renseignée");
         const group = create("g");
+        const title = create("title");
+        title.textContent = `${name} · ${status} · ${image}`;
+        group.append(title);
         const rect = create("rect");
-        rect.setAttribute("x", "24"); rect.setAttribute("y", String(y)); rect.setAttribute("width", "270");
-        rect.setAttribute("height", "64"); rect.setAttribute("rx", "11");
-        rect.setAttribute("fill", running ? "#f0faf4" : "#fff8e9");
-        rect.setAttribute("stroke", running ? "#84b99b" : "#e2c77f");
+        rect.setAttribute("x", String(containerX)); rect.setAttribute("y", String(y)); rect.setAttribute("width", String(containerWidth));
+        rect.setAttribute("height", String(nodeHeight)); rect.setAttribute("rx", "10");
+        rect.setAttribute("fill", "#ffffff");
+        rect.setAttribute("stroke", running ? "#d4e4d4" : "#eadfc9");
         group.append(rect);
+        const rail = create("rect");
+        rail.setAttribute("x", String(containerX)); rail.setAttribute("y", String(y + 9)); rail.setAttribute("width", "3");
+        rail.setAttribute("height", String(nodeHeight - 18)); rail.setAttribute("rx", "2");
+        rail.setAttribute("fill", running ? "#579569" : "#c99343");
+        group.append(rail);
         const dot = create("circle");
-        dot.setAttribute("cx", "44"); dot.setAttribute("cy", String(y + 23)); dot.setAttribute("r", "5");
-        dot.setAttribute("fill", running ? "#168253" : "#c08716"); group.append(dot);
-        const name = create("text"); name.setAttribute("x", "57"); name.setAttribute("y", String(y + 27));
-        name.setAttribute("fill", "#20382d"); name.setAttribute("font-size", "14"); name.setAttribute("font-weight", "700");
-        name.textContent = item.name || item.id || "Conteneur"; group.append(name);
-        const meta = create("text"); meta.setAttribute("x", "40"); meta.setAttribute("y", String(y + 49));
-        meta.setAttribute("fill", "#708078"); meta.setAttribute("font-size", "11");
-        meta.textContent = `${running ? "Actif" : "Arrêté"} · ${(item.networks || []).length} réseau(x)`;
-        group.append(meta); svg.append(group);
+        dot.setAttribute("cx", String(containerX + 19)); dot.setAttribute("cy", String(y + 22)); dot.setAttribute("r", "4");
+        dot.setAttribute("fill", running ? "#579569" : "#c99343"); group.append(dot);
+        const nameText = create("text");
+        nameText.setAttribute("x", String(containerX + 32)); nameText.setAttribute("y", String(y + 26));
+        nameText.setAttribute("fill", "#2c3c31"); nameText.setAttribute("font-size", "13"); nameText.setAttribute("font-weight", "700");
+        nameText.textContent = name.length > 31 ? `${name.slice(0, 30)}…` : name;
+        group.append(nameText);
+        const statusText = create("text");
+        statusText.setAttribute("x", String(containerX + containerWidth - 14)); statusText.setAttribute("y", String(y + 25));
+        statusText.setAttribute("fill", running ? "#4c8060" : "#a2742d"); statusText.setAttribute("font-size", "8");
+        statusText.setAttribute("font-weight", "700"); statusText.setAttribute("text-anchor", "end");
+        statusText.textContent = running ? "ACTIF" : (status.length > 12 ? `${status.slice(0, 11)}…` : status);
+        group.append(statusText);
+        const imageText = create("text");
+        imageText.setAttribute("x", String(containerX + 32)); imageText.setAttribute("y", String(y + 49));
+        imageText.setAttribute("fill", "#819087"); imageText.setAttribute("font-size", "10");
+        imageText.textContent = image.length > 43 ? `${image.slice(0, 42)}…` : image;
+        group.append(imageText);
+        const networkText = create("text");
+        networkText.setAttribute("x", String(containerX + containerWidth - 14)); networkText.setAttribute("y", String(y + 63));
+        networkText.setAttribute("fill", "#929d94"); networkText.setAttribute("font-size", "9"); networkText.setAttribute("text-anchor", "end");
+        networkText.textContent = `${containerNetworks(item).length} réseau${containerNetworks(item).length === 1 ? "" : "x"}`;
+        group.append(networkText);
+        svg.append(group);
       }
       for (const network of networks) {
         const y = networkY.get(network);
+        const connectedCount = containers.filter((item) => containerNetworks(item).includes(network)).length;
         const group = create("g");
+        const title = create("title");
+        title.textContent = `${network} · ${connectedCount} conteneur${connectedCount === 1 ? "" : "s"} connecté${connectedCount === 1 ? "" : "s"}`;
+        group.append(title);
         const rect = create("rect");
-        rect.setAttribute("x", "424"); rect.setAttribute("y", String(y + 3)); rect.setAttribute("width", "270");
-        rect.setAttribute("height", "68"); rect.setAttribute("rx", "11");
-        rect.setAttribute("fill", "#f2f5ff"); rect.setAttribute("stroke", "#aab6df"); group.append(rect);
-        const separator = network.lastIndexOf("_");
-        const firstLine = separator > 0 ? network.slice(0, separator) : network;
-        const secondLine = separator > 0 ? network.slice(separator + 1) : "";
-        const title = create("text"); title.setAttribute("x", "444"); title.setAttribute("y", String(y + 25));
-        title.setAttribute("fill", "#29385e"); title.setAttribute("font-size", "12"); title.setAttribute("font-weight", "700");
-        title.textContent = firstLine; group.append(title);
-        if (secondLine) {
-          const subtitle = create("text"); subtitle.setAttribute("x", "444"); subtitle.setAttribute("y", String(y + 40));
-          subtitle.setAttribute("fill", "#29385e"); subtitle.setAttribute("font-size", "12"); subtitle.setAttribute("font-weight", "700");
-          subtitle.textContent = secondLine; group.append(subtitle);
-        }
-        const count = containers.filter((item) => (item.networks || []).includes(network)).length;
-        const meta = create("text"); meta.setAttribute("x", "444");
-        meta.setAttribute("fill", "#6f7a9a"); meta.setAttribute("font-size", "11");
-        meta.setAttribute("y", String(y + (secondLine ? 57 : 47)));
-        meta.textContent = `${count} conteneur${count === 1 ? "" : "s"} connecté${count === 1 ? "" : "s"}`;
-        group.append(meta); svg.append(group);
+        rect.setAttribute("x", String(networkX)); rect.setAttribute("y", String(y)); rect.setAttribute("width", String(networkWidth));
+        rect.setAttribute("height", String(nodeHeight)); rect.setAttribute("rx", "10");
+        rect.setAttribute("fill", "#f9fafc"); rect.setAttribute("stroke", "#dce2ed"); group.append(rect);
+        const rail = create("rect");
+        rail.setAttribute("x", String(networkX)); rail.setAttribute("y", String(y + 9)); rail.setAttribute("width", "3");
+        rail.setAttribute("height", String(nodeHeight - 18)); rail.setAttribute("rx", "2");
+        rail.setAttribute("fill", "#7e8eaf"); group.append(rail);
+        const icon = create("circle");
+        icon.setAttribute("cx", String(networkX + 22)); icon.setAttribute("cy", String(y + 22)); icon.setAttribute("r", "4");
+        icon.setAttribute("fill", "#7e8eaf"); group.append(icon);
+        const nameText = create("text");
+        nameText.setAttribute("x", String(networkX + 36)); nameText.setAttribute("y", String(y + 27));
+        nameText.setAttribute("fill", "#3b4966"); nameText.setAttribute("font-size", "12"); nameText.setAttribute("font-weight", "700");
+        nameText.textContent = network.length > 36 ? `${network.slice(0, 35)}…` : network;
+        group.append(nameText);
+        const meta = create("text");
+        meta.setAttribute("x", String(networkX + 36)); meta.setAttribute("y", String(y + 51));
+        meta.setAttribute("fill", "#7f8aa2"); meta.setAttribute("font-size", "10");
+        meta.textContent = `${connectedCount} conteneur${connectedCount === 1 ? "" : "s"} connecté${connectedCount === 1 ? "" : "s"}`;
+        group.append(meta);
+        svg.append(group);
       }
+      if (isolatedContainers.length) {
+        const group = create("g");
+        const title = create("title");
+        title.textContent = `${isolatedContainers.length} conteneur${isolatedContainers.length === 1 ? "" : "s"} sans réseau déclaré`;
+        group.append(title);
+        const rect = create("rect");
+        rect.setAttribute("x", String(networkX)); rect.setAttribute("y", String(isolatedY)); rect.setAttribute("width", String(networkWidth));
+        rect.setAttribute("height", String(nodeHeight)); rect.setAttribute("rx", "10");
+        rect.setAttribute("fill", "#fffaf1"); rect.setAttribute("stroke", "#e7d9bb"); rect.setAttribute("stroke-dasharray", "5 4");
+        group.append(rect);
+        const label = create("text");
+        label.setAttribute("x", String(networkX + 20)); label.setAttribute("y", String(isolatedY + 28));
+        label.setAttribute("fill", "#806744"); label.setAttribute("font-size", "12"); label.setAttribute("font-weight", "700");
+        label.textContent = "Sans réseau déclaré"; group.append(label);
+        const meta = create("text");
+        meta.setAttribute("x", String(networkX + 20)); meta.setAttribute("y", String(isolatedY + 51));
+        meta.setAttribute("fill", "#99856a"); meta.setAttribute("font-size", "10");
+        meta.textContent = `${isolatedContainers.length} conteneur${isolatedContainers.length === 1 ? "" : "s"} isolé${isolatedContainers.length === 1 ? "" : "s"}`;
+        group.append(meta);
+        svg.append(group);
+      }
+      svg.setAttribute("aria-label", `Cartographie de ${containers.length} conteneurs, ${networks.length} réseaux et ${isolatedContainers.length} sans réseau déclaré.`);
     }
 
     function statusLabel(status) {
       return ({ nouveau:"Nouveau", analyse_en_cours:"Analyse en cours", analysé:"Analysé", analyse_en_échec:"Analyse en échec", résolu:"Résolu" })[status] || status || "Inconnu";
+    }
+    function eventTypeLabel(eventType) {
+      return ({
+        container_stopped: "Arrêt de conteneur",
+        container_crashed: "Crash de conteneur",
+        container_removed: "Suppression détectée",
+        container_disappeared: "Conteneur absent de l’inventaire",
+        container_state_changed: "Changement d’état",
+      })[eventType] || eventType || "Transition";
     }
     function renderIncidents(items) {
       state.incidents = Array.isArray(items) ? items : [];
@@ -551,7 +1320,7 @@
       for (const incident of state.incidents) {
         const item = node("div", undefined, `incident ${incident.id === state.selectedIncident ? "selected" : ""}`);
         item.tabIndex = 0; item.setAttribute("role", "button");
-        item.append(node("div", `${incident.container_name || incident.container_id || "Conteneur"} · ${incident.event_type || "transition"}`, "incident-title"));
+        item.append(node("div", `${incident.container_name || incident.container_id || "Conteneur"} · ${eventTypeLabel(incident.event_type)}`, "incident-title"));
         item.append(node("div", `${dateLabel(incident.detected_at)} · ${statusLabel(incident.status)}`, "incident-meta"));
         item.addEventListener("click", () => loadIncident(incident.id));
         item.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); loadIncident(incident.id); } });
@@ -574,7 +1343,7 @@
       renderIncidents(state.incidents);
       const root = $("incident-detail"); root.replaceChildren();
       root.append(node("h3", `${incident.container_name || incident.container_id} · ${statusLabel(incident.status)}`));
-      root.append(node("p", `${incident.event_type || "Transition"} · ${incident.previous_state || "?"} → ${incident.current_state || "?"} · ${dateLabel(incident.detected_at)}`));
+      root.append(node("p", `${eventTypeLabel(incident.event_type)} · ${incident.previous_state || "?"} → ${incident.current_state || "?"} · ${dateLabel(incident.detected_at)}`));
       const evidence = [];
       if (incident.exit_code !== null && incident.exit_code !== undefined) evidence.push(`Code de sortie : ${incident.exit_code}`);
       if (incident.oom_killed) evidence.push("Arrêt mémoire (OOMKilled)");
@@ -602,7 +1371,7 @@
       const events = Array.isArray(incident.events) ? incident.events : [];
       root.append(node("h3", "Chronologie"));
       const timeline = node("div", undefined, "timeline");
-      const steps = [...events.map((event) => ({ at:event.occurred_at, label:`${event.event_type || "Événement"} · ${event.previous_state || "?"} → ${event.current_state || "?"}`, evidence:event.source || "Docker" })), { at:incident.detected_at, label:"Incident enregistré", evidence:(incident.evidence || []).join(", ") || incident.event_type }];
+      const steps = [...events.map((event) => ({ at:event.occurred_at, label:`${eventTypeLabel(event.event_type)} · ${event.previous_state || "?"} → ${event.current_state || "?"}`, evidence:event.source || "Docker" })), { at:incident.detected_at, label:"Incident enregistré", evidence:(incident.evidence || []).join(", ") || incident.event_type }];
       steps.sort((a,b) => new Date(a.at || 0) - new Date(b.at || 0));
       for (const step of steps) { const line = node("div", undefined, "timeline-item"); line.append(node("span", dateLabel(step.at), "timeline-time"), node("span", `${step.label} · ${step.evidence || ""}`)); timeline.append(line); }
       if (!steps.length) timeline.append(node("div", "Aucun événement associé.", "empty"));
@@ -624,7 +1393,7 @@
         const selected = state.selectedIncident;
         if (selected && state.incidents.some((item) => item.id === selected)) await loadIncident(selected);
         if (state.incidents.length) {
-          const latest = state.incidents[0]; $("event-metric").textContent = latest.event_type || "Incident";
+          const latest = state.incidents[0]; $("event-metric").textContent = eventTypeLabel(latest.event_type);
           $("event-meta").textContent = `${latest.container_name || latest.container_id} · ${dateLabel(latest.detected_at)}`;
         }
       } catch (error) {
@@ -775,19 +1544,189 @@
         bubble.append(node("strong", author), node("p", message.content));
         if (message.pending) bubble.append(node("span", "Réponse en cours…", "message-status"));
         if (message.failed) bubble.append(node("span", "Cette demande a échoué et ne sera pas incluse dans l’historique.", "message-status"));
+        if (message.role === "user" && message.trace?.events?.length) {
+          const traceDetails = node("details", undefined, "chat-task-trace");
+          traceDetails.append(node("summary", `Déroulement de cette tâche · ${message.trace.events.length} événements`));
+          traceDetails.append(createAgentEventLog(message.trace.events));
+          bubble.append(traceDetails);
+        }
         root.append(bubble);
       }
       root.scrollTop = root.scrollHeight;
     }
-    function renderAgentRun(role, run) {
-      const root = $(`${role}-events`); root.replaceChildren();
-      for (const event of run.events || []) {
-        let detail = `${event.agent || "Pi"} · ${event.status || event.tool || event.type}`;
-        if (event.model) detail += ` · ${event.model}`;
-        if (event.args) detail += ` · ${event.args}`;
-        if (event.error) detail += ` · ${event.error}`;
-        root.append(node("div", detail, `agent-event ${event.type === "failed" ? "error" : ""}`));
+    const agentToolLabels = {
+      docker_list_containers: "Inventaire des conteneurs",
+      docker_get_container_logs: "Lecture des journaux",
+      docker_get_container_stats: "Lecture des ressources",
+      docker_get_container_health: "Lecture du healthcheck",
+      "tools/list": "Découverte des outils MCP",
+      list_containers: "Inventaire des conteneurs",
+      get_container_logs: "Journaux",
+      get_container_stats: "Ressources CPU / mémoire",
+      get_container_health: "Healthcheck et redémarrages",
+    };
+    const agentStatusLabels = {
+      queued: "Dans la file",
+      running: "En cours",
+      completed: "Terminé",
+      failed: "Échec",
+      delegated: "Délégué",
+      delegating: "Délègue au spécialiste",
+      retrying: "Nouvelle tentative",
+      started: "Démarré",
+    };
+    function agentToolLabel(name) {
+      return agentToolLabels[name] || String(name || "Outil").replaceAll("_", " ");
+    }
+    function agentEventPresentation(event) {
+      const agent = event.agent === "orchestrator" ? "Orchestrateur" : event.agent === "specialist" ? "Spécialiste" : "Pi";
+      const status = agentStatusLabels[event.status] || event.status || "";
+      const error = Boolean(event.error) && !["false", "0"].includes(String(event.error).toLowerCase());
+      let source = "workflow";
+      let title = `${agent} · ${event.type}`;
+      let detail = "";
+      if (event.type === "workflow_stage") {
+        title = event.stage === "direct_specialist" ? "Tâche directe au spécialiste"
+          : event.stage === "specialist_then_orchestrator" ? "Parcours orchestré lancé"
+          : event.stage === "specialist_report" ? "Rapport du spécialiste transmis"
+          : event.stage === "orchestrator_summary" ? "Synthèse de l’orchestrateur"
+          : `Étape · ${String(event.stage || "").replaceAll("_", " ")}`;
+        detail = status;
+      } else if (event.type === "agent_status") {
+        source = "agent";
+        title = `${agent} · ${status || "état mis à jour"}`;
+        detail = event.model ? `Modèle : ${event.model}` : "";
+        if (event.error) detail = [detail, event.error].filter(Boolean).join(" · ");
+      } else if (event.type === "hook_registered") {
+        source = "hook";
+        title = "Hook de lecture seule chargé";
+        detail = "Le contrôle des outils Docker est actif.";
+      } else if (event.type === "hook_check") {
+        source = "hook";
+        const blocked = event.decision === "blocked";
+        title = `Hook lecture seule · appel ${blocked ? "bloqué" : "autorisé"}`;
+        detail = [agentToolLabel(event.tool), event.reason].filter(Boolean).join(" · ");
+      } else if (event.type === "tool_start" || event.type === "tool_end") {
+        source = "tool";
+        title = `Outil Pi · ${agentToolLabel(event.tool)} · ${event.type === "tool_start" ? "démarré" : error ? "en erreur" : "terminé"}`;
+        detail = event.args && typeof event.args === "object" ? JSON.stringify(event.args) : event.args || "";
+        if (event.type === "tool_end" && event.duration_ms) detail = `Durée : ${event.duration_ms} ms`;
+        if (event.type === "tool_end" && error) detail = "L’exécution de l’outil a signalé une erreur.";
+      } else if (event.type === "mcp_call") {
+        source = "mcp";
+        const isDiscovery = event.operation === "discover_tools";
+        const callStatus = agentStatusLabels[event.status] || event.status || "";
+        title = `MCP · ${isDiscovery ? "découverte des outils" : `appel ${agentToolLabel(event.mcp_tool)}`} · ${callStatus}`;
+        const details = [];
+        if (event.tool_count) details.push(`${event.tool_count} outils vérifiés`);
+        if (event.duration_ms !== undefined) details.push(`${event.duration_ms} ms`);
+        if (event.args) details.push(typeof event.args === "object" ? JSON.stringify(event.args) : event.args);
+        if (event.error) details.push(event.error);
+        detail = details.join(" · ");
+      } else if (event.type === "done") {
+        source = "agent";
+        title = "Réponse finale disponible";
+      } else if (event.type === "failed") {
+        source = "agent";
+        title = "Tâche échouée";
+        detail = event.error || "";
       }
+      return { source, title, detail, error: error || event.type === "failed", status: event.decision || event.status || "" };
+    }
+    function renderAgentFlow(role, run) {
+      const events = Array.isArray(run.events) ? run.events : [];
+      const flow = $(`${role}-flow`);
+      const statuses = {};
+      const latestStatus = (agent) => [...events].reverse().find((event) => event.type === "agent_status" && event.agent === agent)?.status;
+      const specialistStatus = latestStatus("specialist");
+      const orchestratorStatus = latestStatus("orchestrator");
+      const hookEvents = events.filter((event) => event.type === "hook_check");
+      const blockedHooks = hookEvents.filter((event) => event.decision === "blocked").length;
+      const toolStarts = events.filter((event) => event.type === "tool_start").length;
+      const toolEnds = events.filter((event) => event.type === "tool_end").length;
+      const mcpEvents = events.filter((event) => event.type === "mcp_call" && event.operation === "tool_call");
+      const mcpCallMap = new Map();
+      mcpEvents.forEach((event, index) => {
+        const key = event.call_id === undefined ? `legacy-${index}` : String(event.call_id);
+        const previous = mcpCallMap.get(key);
+        if (!previous || event.status !== "started") mcpCallMap.set(key, event);
+      });
+      const mcpCalls = [...mcpCallMap.values()];
+      const mcpFailures = mcpCalls.filter((event) => event.status === "failed").length;
+      const mcpActive = mcpCalls.some((event) => event.status === "started");
+      const dockerReadCount = mcpCalls.filter((event) => event.status === "completed").length;
+      const discoveryStatus = [...events].reverse().find((event) => event.type === "mcp_call" && event.operation === "discover_tools")?.status;
+      const taskActive = run.status === "queued" || run.status === "running";
+      const directSpecialist = run.role === "specialist";
+      const toolError = events.some((event) => event.type === "tool_end" && Boolean(event.error) && !["false", "0"].includes(String(event.error).toLowerCase()));
+      const workflowFailed = run.status === "failed";
+      statuses.specialist = {
+        state: specialistStatus === "completed" ? "completed" : workflowFailed ? "failed" : specialistStatus === "running" || specialistStatus === "delegated" ? "active" : "pending",
+        label: workflowFailed && specialistStatus !== "completed" ? "Échec" : specialistStatus ? agentStatusLabels[specialistStatus] || specialistStatus : taskActive ? "En attente" : "Non démarré",
+      };
+      statuses.hook = {
+        state: blockedHooks ? "blocked" : hookEvents.length ? "completed" : taskActive ? "pending" : "skipped",
+        label: hookEvents.length ? `${hookEvents.length} contrôle${hookEvents.length === 1 ? "" : "s"}${blockedHooks ? ` · ${blockedHooks} bloqué${blockedHooks === 1 ? "" : "s"}` : " autorisé"}` : taskActive ? "En attente" : "Non déclenché",
+      };
+      statuses.tool = {
+        state: toolError ? "failed" : toolStarts > toolEnds ? "active" : toolEnds ? "completed" : taskActive ? "pending" : "skipped",
+        label: toolStarts ? `${toolStarts} appel${toolStarts === 1 ? "" : "s"} Pi` : taskActive ? "En attente" : "Aucun appel",
+      };
+      statuses.mcp = {
+        state: mcpFailures || discoveryStatus === "failed" ? "failed" : mcpActive ? "active" : mcpCalls.length || discoveryStatus === "completed" ? "completed" : taskActive ? "pending" : "skipped",
+        label: mcpCalls.length ? `${mcpCalls.length} requête${mcpCalls.length === 1 ? "" : "s"} MCP` : discoveryStatus === "completed" ? "Outils vérifiés · aucun appel" : taskActive ? "En attente" : "Non déclenché",
+      };
+      statuses.docker = {
+        state: mcpFailures ? "failed" : dockerReadCount ? "completed" : mcpActive ? "active" : taskActive ? "pending" : "skipped",
+        label: dockerReadCount ? `${dockerReadCount} lecture${dockerReadCount === 1 ? "" : "s"}` : taskActive ? "En attente" : "Lecture non déclenchée",
+      };
+      statuses.orchestrator = directSpecialist
+        ? { state: "skipped", label: "Non sollicité" }
+        : {
+          state: orchestratorStatus === "completed" ? "completed" : workflowFailed ? "failed" : orchestratorStatus === "running" ? "active" : "pending",
+          label: workflowFailed && orchestratorStatus !== "completed" ? "Échec" : orchestratorStatus ? agentStatusLabels[orchestratorStatus] || orchestratorStatus : "En attente du rapport",
+        };
+      for (const [step, value] of Object.entries(statuses)) {
+        const element = flow.querySelector(`[data-flow-step="${step}"]`);
+        if (!element) continue;
+        element.dataset.status = value.state;
+        element.querySelector(".agent-flow-status").textContent = value.label;
+      }
+      const statusText = run.id ? `Tâche ${run.id.slice(0, 8)} · ${agentStatusLabels[run.status] || run.status}` : "En attente d’une tâche";
+      $(`${role}-flow-status`).textContent = statusText;
+    }
+    function createAgentEventLog(events) {
+      const log = node("div", undefined, "agent-events");
+      for (const event of events) {
+        const presentation = agentEventPresentation(event);
+        const row = node("div", undefined, `agent-event${presentation.error ? " error" : ""}`);
+        row.dataset.source = presentation.source;
+        row.dataset.status = presentation.status;
+        const time = event.at ? new Date(event.at) : null;
+        row.append(node("time", time && !Number.isNaN(time.getTime()) ? time.toLocaleTimeString("fr-FR") : "—", "agent-event-time"));
+        const content = node("span");
+        content.append(node("span", presentation.title, "agent-event-title"));
+        if (presentation.detail) content.append(node("span", presentation.detail, "agent-event-detail"));
+        row.append(content);
+        log.append(row);
+      }
+      return log;
+    }
+    function renderAgentEvents(role, events) {
+      const root = $(`${role}-events`);
+      root.replaceChildren();
+      $(`${role}-event-count`).textContent = `${events.length} événement${events.length === 1 ? "" : "s"}`;
+      if (!events.length) {
+        root.append(node("p", "Les hooks, outils Pi et appels MCP apparaîtront ici au lancement d’une tâche.", "empty"));
+        return;
+      }
+      root.append(...createAgentEventLog(events).childNodes);
+      root.scrollTop = root.scrollHeight;
+    }
+    function renderAgentRun(role, run) {
+      const events = Array.isArray(run.events) ? run.events : [];
+      renderAgentEvents(role, events);
+      renderAgentFlow(role, run);
       state.chats[role].status = `Analyse ${run.status === "completed" ? "terminée" : run.status === "failed" ? "échouée" : "en cours"} · ${run.status}`;
       updateChatAvatar(role, run.status === "completed" || run.status === "failed" ? "default" : "working");
       setNotice(`${role}-error`, run.error || "");
@@ -798,6 +1737,7 @@
         try {
           const run = await requestJson(`/api/agent/runs/${encodeURIComponent(runId)}`);
           renderAgentRun(role, run);
+          userMessage.trace = { role, status: run.status, events: Array.isArray(run.events) ? run.events : [] };
           if (run.status === "completed" || run.status === "failed") {
             state.activeAgentRun = null;
             updateChatAvatar(role, "default");
@@ -829,20 +1769,38 @@
     async function submitChatMessage(role) {
       const question = $(`${role}-question`).value.trim();
       if (!question) { setNotice(`${role}-error`, "Saisissez un message avant de l’envoyer."); return; }
+      const chat = state.chats[role];
+      if (containsPrivateChatData(question)) {
+        $(`${role}-question`).value = "";
+        setNotice(`${role}-error`, "Message bloqué et effacé : il semble contenir une information privée. Ne partagez pas de secrets ou de données personnelles dans les chats IA.");
+        return;
+      }
       if (!state.sharedKeyConfigured) {
         setNotice(`${role}-error`, "Enregistrez d’abord une seule clé OpenRouter partagée pour les deux agents.");
         return;
       }
       if (state.activeAgentRun) return;
-      const chat = state.chats[role];
       const history = chat.messages
         .filter((message) => message.complete)
         .slice(-12)
         .map(({ role: messageRole, content }) => ({ role: messageRole, content }));
+      if (history.some((message) => containsPrivateChatData(message.content))) {
+        chat.messages = chat.messages.filter((message) => !containsPrivateChatData(message.content));
+        renderChatMessages(role);
+        setNotice(`${role}-error`, "L’historique contenant une information privée a été retiré. Vérifiez vos messages avant de réessayer.");
+        return;
+      }
       const userMessage = { role: "user", content: question, pending: true };
       chat.messages.push(userMessage);
       $(`${role}-question`).value = "";
-      $(`${role}-events`).replaceChildren();
+      const queuedStage = role === "specialist" ? "direct_specialist" : "specialist_then_orchestrator";
+      renderAgentEvents(role, []);
+      renderAgentFlow(role, {
+        id: null,
+        role,
+        status: "queued",
+        events: [{ type: "workflow_stage", stage: queuedStage, status: "queued" }],
+      });
       setNotice(`${role}-error`, "");
       renderChatMessages(role);
       state.activeAgentRun = { role, runId: null };
@@ -858,6 +1816,13 @@
       } catch (error) {
         state.activeAgentRun = null;
         updateChatAvatar(role, "default");
+        if (error.message.startsWith("Contenu refusé :")) {
+          chat.messages = [];
+          renderChatMessages(role);
+          setNotice(`${role}-error`, error.message);
+          renderChatControls();
+          return;
+        }
         userMessage.pending = false;
         userMessage.failed = true;
         chat.status = "Analyse non démarrée";

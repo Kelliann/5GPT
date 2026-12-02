@@ -8,6 +8,7 @@ from typing import Any
 import docker
 from mcp.server.fastmcp import FastMCP
 
+from app.container_controls import container_health_diagnosis
 from app.secrets import redact_secrets
 
 mcp = FastMCP(
@@ -105,24 +106,13 @@ def get_container_health(container_id: str) -> dict[str, Any]:
     client = _client()
     try:
         container = _listed_container(client, container_id)
-        attrs = container.attrs
-        state = attrs.get("State") or {}
-        config = attrs.get("Config") or {}
-        host_config = attrs.get("HostConfig") or {}
+        container.reload()
+        result = container_health_diagnosis(container)
+        host_config = container.attrs.get("HostConfig") or {}
         restart_policy = host_config.get("RestartPolicy") or {}
-        health = state.get("Health") or {}
-        return {
-            "container_id": container.short_id,
-            "name": redact_secrets(container.name),
-            "state": state.get("Status", container.status),
-            "health_status": health.get("Status", "not_configured"),
-            "healthcheck_configured": bool(config.get("Healthcheck")),
-            "restart_policy": restart_policy.get("Name") or "no",
-            "restart_count": int(attrs.get("RestartCount") or 0),
-            "exit_code": state.get("ExitCode"),
-            "oom_killed": bool(state.get("OOMKilled", False)),
-            "error": redact_secrets(state.get("Error", "") or ""),
-        }
+        result["restart_policy"] = restart_policy.get("Name") or "no"
+        result["error"] = redact_secrets((container.attrs.get("State") or {}).get("Error", "") or "")
+        return result
     finally:
         client.close()
 

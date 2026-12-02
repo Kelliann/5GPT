@@ -1,12 +1,32 @@
 import asyncio
 import json
+import os
+import tempfile
 import unittest
 import urllib.error
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 from app import main
-from app.config import Settings
+from app.config import Settings, _load_project_env
 from app.discord_webhook import DiscordWebhookNotifier, build_incident_payload, validate_webhook_url
+
+
+class ProjectEnvTests(unittest.TestCase):
+    def test_dotenv_loads_values_without_overriding_process_environment(self) -> None:
+        variable = "DOCKWATCH_TEST_ENV_VALUE"
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            env_file = Path(temporary_directory) / ".env"
+            env_file.write_text(f"{variable}=loaded-from-file\n", encoding="utf-8")
+
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop(variable, None)
+                _load_project_env(env_file)
+                self.assertEqual(os.environ[variable], "loaded-from-file")
+
+            with patch.dict(os.environ, {variable: "existing-process-value"}, clear=False):
+                _load_project_env(env_file)
+                self.assertEqual(os.environ[variable], "existing-process-value")
 
 
 class DiscordWebhookTests(unittest.TestCase):

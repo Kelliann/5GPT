@@ -99,6 +99,8 @@ def _diagnostic(context: dict[str, Any], provider: str, model: str) -> AnalysisR
     facts = [f"Incident détecté pour {container}.", f"Type d'événement : {event}.", f"État observé : {previous} → {current}."]
     if "exit_code" in context:
         facts.append(f"Code de sortie observé : {context['exit_code']}.")
+    if event == "container_removed":
+        facts.append("Le conteneur était présent dans l'inventaire précédent, mais absent du dernier inventaire Docker réussi.")
     if context.get("oom_killed"):
         facts.append("Docker indique que le conteneur a été arrêté après un dépassement mémoire (OOMKilled=true).")
     if context.get("container_error"):
@@ -113,19 +115,28 @@ def _diagnostic(context: dict[str, Any], provider: str, model: str) -> AnalysisR
         if oom_detected
         else []
     )
+    if oom_detected:
+        summary = f"{container} s’est arrêté après un dépassement mémoire signalé par Docker (OOMKilled)."
+    elif event == "container_removed":
+        summary = f"{container} ne figure plus dans l’inventaire Docker. La suppression est déduite de deux inventaires successifs; son origine n’est pas connue."
+    else:
+        summary = f"{container} a changé d'état ({previous} → {current}). Le mode sans IA ne peut pas déterminer la cause."
     return {
-        "summary": (
-            f"{container} s’est arrêté après un dépassement mémoire signalé par Docker (OOMKilled)."
-            if oom_detected
-            else f"{container} a changé d'état ({previous} → {current}). Le mode sans IA ne peut pas déterminer la cause."
-        ),
+        "summary": summary,
         "observed_facts": facts,
         "hypotheses": hypotheses,
-        "recommended_checks": [
-            "Consulter les événements Docker autour de l'heure de détection.",
-            "Examiner les logs du conteneur et son code de sortie.",
-            "Vérifier les ressources et la configuration du conteneur.",
-        ],
+        "recommended_checks": (
+            [
+                "Vérifier les événements Docker et l'activité des outils de déploiement ou de nettoyage autour de l'heure de détection.",
+                "Confirmer si la suppression était attendue auprès de l'opérateur ou du service propriétaire.",
+            ]
+            if event == "container_removed"
+            else [
+                "Consulter les événements Docker autour de l'heure de détection.",
+                "Examiner les logs du conteneur et son code de sortie.",
+                "Vérifier les ressources et la configuration du conteneur.",
+            ]
+        ),
         "limitations": ["Analyse déterministe sans modèle IA; aucune cause n'est affirmée."],
         "provider": provider,
         "model": model,

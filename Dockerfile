@@ -29,4 +29,5 @@ RUN mkdir -p /data
 
 ENV DATABASE_URL=sqlite:////data/app.db
 EXPOSE 8000
+ENTRYPOINT ["python3", "/app/scripts/docker-entrypoint.py"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

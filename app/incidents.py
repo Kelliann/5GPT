@@ -1,4 +1,4 @@
-"""Transitions d'état et déduplication des incidents.
+"""Transitions d'état, suppressions observées et déduplication des incidents.
 
 Décision: en l'absence d'écoute des événements Docker dans le collecteur actuel,
 la détection est dérivée de snapshots successifs. Une première observation sert
@@ -19,10 +19,9 @@ def now_utc() -> str:
 
 
 class IncidentEngine:
-    def __init__(self, storage: Storage, dedup_seconds: int = 30, expected_container_ids: frozenset[str] = frozenset()) -> None:
+    def __init__(self, storage: Storage, dedup_seconds: int = 30) -> None:
         self.storage = storage
         self.dedup_seconds = max(1, dedup_seconds)
-        self.expected_container_ids = expected_container_ids
 
     def observe(self, containers: list[dict[str, Any]], observed_at: str) -> list[dict[str, Any]]:
         previous = self.storage.save_snapshot(containers, observed_at)
@@ -75,19 +74,14 @@ class IncidentEngine:
         for missing_id, old in previous.items():
             if missing_id in current_ids:
                 continue
-            expected_full_id = next(
-                (full_id for full_id in self.expected_container_ids if full_id.startswith(missing_id)),
-                None,
-            )
-            if expected_full_id is None:
-                continue
+            previous_state = str(old.get("state") or old.get("status") or "unknown").lower()
             event = {
                 "id": str(uuid4()),
-                "container_id": expected_full_id,
-                "event_type": "container_disappeared",
+                "container_id": missing_id,
+                "event_type": "container_removed",
                 "occurred_at": observed_at,
-                "previous_state": str(old.get("state", "unknown")),
-                "current_state": "missing",
+                "previous_state": previous_state,
+                "current_state": "removed",
                 "source": "inventory_reconciliation",
             }
             self.storage.save_event(event)
@@ -95,17 +89,17 @@ class IncidentEngine:
             incident = {
                 "id": str(uuid4()),
                 "host_id": "local",
-                "container_id": expected_full_id,
+                "container_id": missing_id,
                 "container_name": str(old.get("name", "Unknown")),
                 "image": str(old.get("image", "Unknown")),
                 "detected_at": observed_at,
-                "event_type": "container_disappeared",
-                "previous_state": str(old.get("state", "unknown")),
-                "current_state": "missing",
+                "event_type": "container_removed",
+                "previous_state": previous_state,
+                "current_state": "removed",
                 "exit_code": None,
                 "container_error": "",
                 "oom_killed": False,
-                "evidence": ["inventory_reconciliation:expected_container_missing"],
+                "evidence": ["inventory_reconciliation:previously_observed_container_missing"],
                 "log_excerpt": "",
             }
             incident, created = self.storage.create_incident(incident, self.dedup_seconds)

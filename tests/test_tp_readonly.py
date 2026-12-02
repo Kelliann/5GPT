@@ -15,10 +15,12 @@ from app.analysis import DeterministicAnalyzer
 from app.incidents import IncidentEngine
 from app.main import AgentConfigInput, AgentConnectionInput, AgentQuestionInput
 from app.mcp_server import mcp
-from app.secrets import contains_secret, redact_secrets
+from app.secrets import contains_private_information, contains_secret, redact_secrets
+
+_TEST_AUTH = ("dockwatch-test", "test-password-for-dockwatch-only")
 
 
-class ReadOnlyDockerTests(unittest.TestCase):
+class DockerControlBoundaryTests(unittest.TestCase):
     def test_health_reports_read_only_access_and_no_remediation(self) -> None:
         with patch.object(main, "monitor", SimpleNamespace(connected=True, last_checked_at=None, error=None, poll_interval_seconds=5)):
             result = main.health()
@@ -26,9 +28,10 @@ class ReadOnlyDockerTests(unittest.TestCase):
         self.assertTrue(result["docker"]["inventory_read_only"])
         self.assertTrue(result["mcp"]["read_only"])
         self.assertTrue(result["container_deployment"]["user_initiated"])
+        self.assertTrue(result["container_controls"]["user_initiated"])
         self.assertFalse(result["auto_remediation"]["enabled"])
 
-    def test_only_user_initiated_docker_write_endpoints_are_registered(self) -> None:
+    def test_container_actions_are_manual_and_mcp_remains_read_only(self) -> None:
         routes = {
             (method, route.path)
             for route in main.app.routes
@@ -36,14 +39,36 @@ class ReadOnlyDockerTests(unittest.TestCase):
         }
         self.assertIn(("POST", "/api/containers/deploy"), routes)
         self.assertIn(("POST", "/api/docker/publish"), routes)
-        forbidden = {
-            ("POST", "/api/demo/runs"),
-            ("POST", "/api/containers/{container_id}/start"),
-            ("POST", "/api/containers/{container_id}/stop"),
-            ("POST", "/api/containers/{container_id}/restart"),
-            ("DELETE", "/api/containers/{container_id}"),
-        }
-        self.assertFalse(forbidden & routes)
+        self.assertIn(("GET", "/api/containers/{container_id}/diagnostics"), routes)
+        self.assertIn(("POST", "/api/containers/{container_id}/restart"), routes)
+        self.assertNotIn(("POST", "/api/containers/{container_id}/stop"), routes)
+        self.assertNotIn(("DELETE", "/api/containers/{container_id}"), routes)
+
+    def test_agent_trace_keeps_workflow_metadata_and_redacts_tool_arguments(self) -> None:
+        run = {"events": []}
+
+        main._append_agent_event(
+            run,
+            {
+                "type": "mcp_call",
+                "agent": "specialist",
+                "operation": "tool_call",
+                "mcp_tool": "get_container_logs",
+                "status": "completed",
+                "duration_ms": 31,
+                "args": {"container_id": "a" * 12, "api_token": "do-not-store"},
+            },
+        )
+
+        self.assertEqual(len(run["events"]), 1)
+        event = run["events"][0]
+        self.assertEqual(event["operation"], "tool_call")
+        self.assertEqual(event["mcp_tool"], "get_container_logs")
+        self.assertEqual(event["status"], "completed")
+        self.assertEqual(event["duration_ms"], 31)
+        self.assertIn("a" * 12, event["args"])
+        self.assertNotIn("api_token", event["args"])
+        self.assertNotIn("do-not-store", str(event))
 
     def test_mcp_exposes_only_read_only_diagnostic_tools(self) -> None:
         tools = asyncio.run(mcp.list_tools())
@@ -87,16 +112,133 @@ class ReadOnlyDockerTests(unittest.TestCase):
         client.close.assert_called_once()
 
 
+class ApplicationSecurityTests(unittest.IsolatedAsyncioTestCase):
+    async def test_api_requires_basic_auth_and_sets_security_headers(self) -> None:
+        auth_settings = SimpleNamespace(
+            auth_username=_TEST_AUTH[0],
+            auth_password=_TEST_AUTH[1],
+            app_mode="real",
+            host="127.0.0.1",
+        )
+        with patch.object(main, "settings", auth_settings):
+            async with AsyncClient(
+                transport=ASGITransport(app=main.app),
+                base_url="http://127.0.0.1",
+            ) as client:
+                unauthorized = await client.get("/api/health")
+                authorized = await client.get("/api/health", auth=_TEST_AUTH)
+                ready = await client.get("/healthz")
+                unauthorized_restart = await client.post(f"/api/containers/{'a' * 12}/restart")
+                csrf_rejected = await client.post(
+                    "/api/containers/deploy",
+                    json={"image": "nginx"},
+                    headers={"Origin": "http://attacker.example"},
+                    auth=_TEST_AUTH,
+                )
+                csrf_rejected_restart = await client.post(
+                    f"/api/containers/{'a' * 12}/restart",
+                    headers={"Origin": "http://attacker.example"},
+                    auth=_TEST_AUTH,
+                )
+
+        self.assertEqual(unauthorized.status_code, 401)
+        self.assertEqual(unauthorized_restart.status_code, 401)
+        self.assertIn("Basic", unauthorized.headers["www-authenticate"])
+        self.assertEqual(unauthorized.headers["x-content-type-options"], "nosniff")
+        self.assertEqual(unauthorized.headers["x-frame-options"], "DENY")
+        self.assertIn("frame-ancestors 'none'", unauthorized.headers["content-security-policy"])
+        self.assertEqual(authorized.status_code, 200)
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.json(), {"status": "ok"})
+        self.assertEqual(csrf_rejected.status_code, 403)
+        self.assertEqual(csrf_rejected_restart.status_code, 403)
+
+    async def test_local_api_without_password_is_available_only_on_loopback(self) -> None:
+        with patch.object(
+            main,
+            "settings",
+            SimpleNamespace(
+                auth_username="dockwatch",
+                auth_password="",
+                app_mode="simulated",
+                host="127.0.0.1",
+                static_dir=main.settings.static_dir,
+            ),
+        ):
+            async with AsyncClient(
+                transport=ASGITransport(app=main.app),
+                base_url="http://127.0.0.1",
+            ) as client:
+                home = await client.get("/")
+                readiness = await client.get("/healthz")
+                simulated_restart = await client.post(
+                    f"/api/containers/{'a' * 12}/restart",
+                    headers={"Origin": "http://127.0.0.1"},
+                )
+
+        self.assertEqual(home.status_code, 200)
+        self.assertEqual(readiness.status_code, 200)
+        self.assertEqual(simulated_restart.status_code, 409)
+
+        with patch.object(
+            main,
+            "settings",
+            SimpleNamespace(
+                auth_username="dockwatch",
+                auth_password="",
+                app_mode="simulated",
+                host="0.0.0.0",
+                static_dir=main.settings.static_dir,
+            ),
+        ):
+            async with AsyncClient(
+                transport=ASGITransport(app=main.app),
+                base_url="http://0.0.0.0",
+            ) as client:
+                exposed_home = await client.get("/")
+                exposed_readiness = await client.get("/healthz")
+
+        self.assertEqual(exposed_home.status_code, 503)
+        self.assertEqual(exposed_readiness.status_code, 503)
+
+    async def test_invalid_nonempty_password_still_fails_closed(self) -> None:
+        with patch.object(
+            main,
+            "settings",
+            SimpleNamespace(auth_username="dockwatch", auth_password="short", app_mode="real", host="127.0.0.1"),
+        ):
+            async with AsyncClient(
+                transport=ASGITransport(app=main.app),
+                base_url="http://127.0.0.1",
+            ) as client:
+                blocked = await client.get("/")
+                readiness = await client.get("/healthz")
+
+        self.assertEqual(blocked.status_code, 503)
+        self.assertEqual(readiness.status_code, 503)
+
+
 class ContainerDeploymentApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_deploy_api_rejects_external_registries(self) -> None:
-        async with AsyncClient(
-            transport=ASGITransport(app=main.app),
-            base_url="http://test",
-        ) as client:
-            response = await client.post(
-                "/api/containers/deploy",
-                json={"image": "ghcr.io/acme/api"},
-            )
+        with patch.object(
+            main,
+            "settings",
+            SimpleNamespace(
+                auth_username=_TEST_AUTH[0],
+                auth_password=_TEST_AUTH[1],
+                app_mode="real",
+                host="127.0.0.1",
+            ),
+        ):
+            async with AsyncClient(
+                transport=ASGITransport(app=main.app),
+                base_url="http://test",
+            ) as client:
+                response = await client.post(
+                    "/api/containers/deploy",
+                    json={"image": "ghcr.io/acme/api"},
+                    auth=_TEST_AUTH,
+                )
         self.assertEqual(response.status_code, 422)
 
     async def test_manual_deployment_endpoint_returns_container_details(self) -> None:
@@ -172,6 +314,47 @@ class ReadOnlyDockerEvidenceTests(unittest.TestCase):
         analysis = DeterministicAnalyzer().analyze(incident)
         self.assertTrue(any("OOMKilled=true" in fact for fact in analysis["observed_facts"]))
         self.assertIn("dépassement mémoire", analysis["hypotheses"][0]["text"])
+
+
+class IncidentRemovalTests(unittest.TestCase):
+    def test_removed_previously_observed_container_creates_incident(self) -> None:
+        storage = Mock()
+        previous = {
+            "id": "short-id",
+            "name": "worker",
+            "image": "example/worker:latest",
+            "state": "running",
+        }
+        storage.save_snapshot.side_effect = [{}, {"short-id": previous}]
+        storage.create_incident.side_effect = lambda incident, _: (incident, True)
+        engine = IncidentEngine(storage)
+
+        self.assertEqual(engine.observe([previous], "2026-01-01T00:00:00+00:00"), [])
+        emitted = engine.observe([], "2026-01-01T00:00:05+00:00")
+        removal_event = next(item["data"] for item in emitted if item["type"] == "event")
+        incident = next(item["data"] for item in emitted if item["type"] == "incident")
+
+        self.assertEqual(removal_event["event_type"], "container_removed")
+        self.assertEqual(removal_event["current_state"], "removed")
+        self.assertEqual(incident["container_name"], "worker")
+        self.assertEqual(incident["previous_state"], "running")
+        self.assertEqual(incident["event_type"], "container_removed")
+        analysis = DeterministicAnalyzer().analyze(incident)
+        self.assertIn("inventaire Docker", analysis["summary"])
+        self.assertTrue(any("absent du dernier inventaire" in fact for fact in analysis["observed_facts"]))
+        storage.save_event.assert_called_once_with(removal_event)
+
+    def test_stopped_container_still_in_inventory_is_not_marked_removed(self) -> None:
+        storage = Mock()
+        running = {"id": "short-id", "name": "worker", "state": "running"}
+        stopped = {**running, "state": "exited"}
+        storage.save_snapshot.side_effect = [{}, {"short-id": running}]
+        engine = IncidentEngine(storage)
+
+        engine.observe([running], "2026-01-01T00:00:00+00:00")
+        emitted = engine.observe([stopped], "2026-01-01T00:00:05+00:00")
+
+        self.assertFalse(any(item["data"]["event_type"] == "container_removed" for item in emitted))
 
 
 class AgentSecurityTests(unittest.IsolatedAsyncioTestCase):
@@ -251,6 +434,12 @@ class AgentSecurityTests(unittest.IsolatedAsyncioTestCase):
                     {"provider": "openrouter", "model": "auto", "api_key": "shared-test-key"},
                     {"provider": "openrouter", "model": "auto", "api_key": "shared-test-key"},
                 ]),
+                patch.object(main, "settings", SimpleNamespace(
+                    auth_username=_TEST_AUTH[0],
+                    auth_password=_TEST_AUTH[1],
+                    app_mode="real",
+                    host="127.0.0.1",
+                )),
                 patch.object(main, "_execute_agent_run", new=runner),
             ):
                 async with AsyncClient(
@@ -259,6 +448,7 @@ class AgentSecurityTests(unittest.IsolatedAsyncioTestCase):
                 ) as client:
                     response = await client.post(
                         "/api/agent/ask",
+                        auth=_TEST_AUTH,
                         json={
                             "question": "Quels sont les indices ?",
                             "role": "specialist",
@@ -338,12 +528,43 @@ class AgentSecurityTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(secret, str(raised.exception.detail))
         self.assertFalse(main.agent_tasks)
 
+    async def test_personal_information_in_chat_is_rejected_without_echoing_it(self) -> None:
+        email = "private.user@example.com"
+        request = AgentQuestionInput(question=f"Mon adresse est {email}")
+        with self.assertRaises(HTTPException) as raised:
+            await main.ask_agents(request)
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertIn("Contenu refusé", raised.exception.detail)
+        self.assertNotIn(email, raised.exception.detail)
+        self.assertFalse(main.agent_tasks)
+
+    async def test_personal_information_in_history_is_rejected(self) -> None:
+        email = "private.user@example.com"
+        request = AgentQuestionInput(
+            question="Pourquoi le service a-t-il redémarré ?",
+            history=[{"role": "user", "content": f"Mon adresse est {email}"}],
+        )
+        with self.assertRaises(HTTPException) as raised:
+            await main.ask_agents(request)
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertNotIn(email, raised.exception.detail)
+        self.assertFalse(main.agent_tasks)
+
     def test_secret_patterns_include_common_token_and_assignment_forms(self) -> None:
         self.assertTrue(contains_secret("password=highly-sensitive-value"))
+        self.assertTrue(contains_secret("Mon mot de passe est une-valeur-confidentielle"))
+        self.assertTrue(contains_secret("API key: highly-sensitive-value"))
         self.assertTrue(contains_secret("AWS_SECRET_ACCESS_KEY=highly-sensitive-value"))
         self.assertTrue(contains_secret("sk-proj-" + "B" * 24))
+        self.assertFalse(contains_secret("Le jeton de diagnostic est expiré."))
         self.assertFalse(contains_secret("Pourquoi le conteneur web s’est-il arrêté ?"))
         self.assertNotIn("highly-sensitive-value", redact_secrets("password=highly-sensitive-value"))
+
+    def test_private_information_detection_covers_contact_and_payment_data(self) -> None:
+        self.assertTrue(contains_private_information("Contact: private.user@example.com"))
+        self.assertTrue(contains_private_information("Téléphone: +33 6 12 34 56 78"))
+        self.assertTrue(contains_private_information("Carte: 4111 1111 1111 1111"))
+        self.assertFalse(contains_private_information("Pourquoi le conteneur web s’est-il arrêté ?"))
 
     def test_provider_configuration_never_returns_api_keys(self) -> None:
         secret = "only-memory-test-key"

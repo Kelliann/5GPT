@@ -2,20 +2,46 @@
 
 Toutes les valeurs ci-dessous sont synthétiques. Ne collez jamais de vraie clé API dans une question ou dans les commandes de démonstration.
 
-## Refus d’une question contenant un secret
+## Exécution multi-agent et visibilité
 
-Test automatisé couvrant le refus HTTP 422, l’absence d’écho du jeton et l’absence de création d’une tâche agent :
+Démonstration réelle exécutée le 2026-12-02 avec le profil OpenRouter configuré dans **Réglages IA** et une démo Docker isolée. L’analyse a terminé avec succès en 31 événements. La trace montre le spécialiste, les vérifications du hook, les appels MCP `docker_list_containers`, `docker_get_container_health` et `docker_get_container_logs`, puis la synthèse de l’orchestrateur. Le conteneur synthétique `dockwatch-ai-proof-demo-crash-1` s’était arrêté volontairement avec le code 42; l’IA a confirmé la cause depuis ses journaux. Aucun conteneur n’a été redémarré, modifié ou supprimé par l’agent. Les conteneurs temporaires de démonstration ont ensuite été arrêtés et supprimés.
+
+La requête a utilisé le fournisseur OpenRouter et lui a transmis l’inventaire visible via MCP ainsi que les données du conteneur de démonstration ciblé. Ne pas joindre de journaux complets, d’identifiants de conteneur ou de réponses contenant des données sensibles. Une trace est conservée sous le message correspondant jusqu’au rechargement de la page.
+
+Les tests automatisés valident les décisions du hook et le filtrage des événements, mais ne remplacent pas cette démonstration réelle. Pour le rendu, joindre une capture de la trace en masquant les identifiants de conteneurs et toute information privée. Ne pas joindre de clés, de journaux complets ou de réponses contenant des données sensibles.
+
+## Démarrage Compose sur un dépôt fraîchement extrait
+
+Depuis la racine du projet, la commande attendue est :
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_tp_readonly.py -k test_secret_question_is_rejected_without_echoing_secret -v
+docker compose up
 ```
 
-Le jeton de test est fabriqué en mémoire par le test (`sk-ant-` suivi de caractères factices); aucune requête n’est envoyée à un fournisseur IA.
+Au premier démarrage sans `APP_AUTH_PASSWORD`, l’entrée du conteneur crée un mot de passe aléatoire, l’imprime une seule fois dans la sortie Compose puis le conserve dans `data/.app_auth_password`. Cette valeur est locale, persistante et ne doit pas être copiée dans le dépôt ni dans les captures. Les démarrages suivants la réutilisent sans la réimprimer. Pour une configuration personnalisée, un `.env` local peut fournir un mot de passe d’au moins 16 caractères.
+
+## Interface et adaptation mobile
+
+L’interface possède des points de rupture mobile, un menu repliable avec attribut `aria-expanded`, des styles de focus clavier et une réduction des animations selon `prefers-reduced-motion`. La vérification à 390 px confirme l’absence de débordement horizontal sur la page Agents; l’ouverture du menu fonctionne et la navigation clavier affiche un contour de focus visible. Ce contrôle ciblé n’est pas une certification complète WCAG; vérifier aussi le parcours clavier de toutes les pages avant le rendu.
+
+## Connexion IA couverte et limite du rendu
+
+Les tests de configuration ci-dessus valident OpenRouter avec des données factices. Cette version ne propose qu’un fournisseur IA; la seconde intégration demandée par le barème est différée volontairement. Ne pas présenter les tests de configuration comme une preuve de deux fournisseurs fonctionnels.
+
+## Refus d’une question contenant une information privée
+
+Tests automatisés couvrant le refus HTTP 422 des secrets et données personnelles courantes (e-mail, téléphone, carte), l’absence d’écho des valeurs et l’absence de création d’une tâche agent :
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest tests.test_tp_readonly.AgentSecurityTests.test_secret_question_is_rejected_without_echoing_secret tests.test_tp_readonly.AgentSecurityTests.test_personal_information_in_chat_is_rejected_without_echoing_it tests.test_tp_readonly.AgentSecurityTests.test_personal_information_in_history_is_rejected tests.test_tp_readonly.AgentSecurityTests.test_private_information_detection_covers_contact_and_payment_data -v
+```
+
+Les valeurs de test sont synthétiques; aucune requête n’est envoyée à un fournisseur IA. Le navigateur bloque et efface également un message détecté avant l’envoi. Le filtre ne peut pas garantir la détection de toutes les informations privées.
 
 Contrôle manuel contre l’API locale :
 
 ```powershell
-$body = @{ question = "Diagnostic ANTHROPIC_API_KEY" } | ConvertTo-Json
+$body = @{ question = "Diagnostic: ANTHROPIC_API_KEY=synthetic-secret-value" } | ConvertTo-Json
 try {
     Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/api/agent/ask -ContentType "application/json" -Body $body
 } catch {
@@ -61,6 +87,26 @@ Les tests de `test_docker_hub_publish.py` utilisent une archive synthétique, de
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_docker_hub_publish.py -v
 ```
+
+Ces tests vérifient le parcours de publication, mais ne publient pas une image réelle. Après publication de DockWatch, compléter ici les informations suivantes et vérifier le pull depuis une machine ou un environnement sans image locale :
+
+```text
+Référentiel Docker Hub : À compléter après publication
+Tag publié : À compléter
+Commande vérifiée : docker pull <namespace>/<repository>:<tag>
+```
+
+Le nom du référentiel Docker Hub et les identifiants de publication doivent être fournis par le propriétaire. Ne mettez jamais un jeton dans le dépôt ou le ZIP Pulse.
+
+## Préparation du ZIP Pulse
+
+Le script suivant crée `dist/5GPT_Project.zip` et exclut le fichier `.env`, les bases locales, `data/`, les environnements virtuels, `node_modules` et les fichiers de clés courants :
+
+```powershell
+python scripts/package_pulse.py
+```
+
+Avant le dépôt, ouvrir l’archive et vérifier qu’elle contient les sources, `Dockerfile`, les fichiers Compose, les instructions, les décisions d’architecture, les preuves et les deux skills. Le ZIP ne publie pas l’image Docker Hub à votre place; renseigner l’identifiant réel de l’image dans ce document.
 
 ## Notifications Discord
 

@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +10,19 @@ from app import main
 from app.agent_profiles import AgentProfileStoreError, AgentProfileVault
 from app.main import AgentProfileActivateInput, AgentConnectionInput, AgentProfileInput
 from app.storage import Storage
+
+
+class StorageSecurityTests(unittest.TestCase):
+    def test_sqlite_data_directory_and_database_are_owner_only_on_posix(self) -> None:
+        if os.name != "posix":
+            self.skipTest("POSIX permissions are not available on this platform.")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            data_directory = Path(temporary_directory) / "data"
+            database = data_directory / "app.db"
+            Storage(database).initialize()
+
+            self.assertEqual(stat.S_IMODE(data_directory.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE(database.stat().st_mode), 0o600)
 
 
 class InMemoryVault:

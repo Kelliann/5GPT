@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
+import hmac
 import ipaddress
 import json
 import os
@@ -14,12 +17,19 @@ from uuid import uuid4
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from app.agent_profiles import AgentProfileStoreError, AgentProfileVault
 from app.config import settings
+from app.container_controls import (
+    ContainerControlError,
+    ContainerIdentifierError,
+    ContainerNotFoundError,
+    diagnose_container_health,
+    restart_container as restart_docker_container,
+)
 from app.container_deployment import ContainerDeploymentError, deploy_docker_hub_image, normalize_docker_hub_image
 from app.docker_hub_publish import (
     DockerHubPublishError,
@@ -29,7 +39,7 @@ from app.docker_hub_publish import (
 from app.docker_monitor import DockerMonitor
 from app.discord_webhook import DiscordWebhookNotifier
 from app.incidents import IncidentEngine, now_utc
-from app.secrets import contains_secret, redact_secrets
+from app.secrets import contains_private_information, redact_secrets
 from app.storage import Storage
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -198,9 +208,115 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")
 
 
+def _authentication_is_configured() -> bool:
+    if not settings.auth_password:
+        return True
+    return (
+        bool(settings.auth_username)
+        and ":" not in settings.auth_username
+        and len(settings.auth_password) >= 16
+    )
+
+
+def _basic_auth_matches(header: str | None) -> bool:
+    if not header or len(header) > 2048:
+        return False
+    scheme, separator, encoded_credentials = header.partition(" ")
+    if scheme.lower() != "basic" or not separator:
+        return False
+    try:
+        credentials = base64.b64decode(encoded_credentials, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        return False
+    supplied_username, separator, supplied_password = credentials.partition(":")
+    username_matches = hmac.compare_digest(
+        supplied_username.encode("utf-8"),
+        settings.auth_username.encode("utf-8"),
+    )
+    password_matches = hmac.compare_digest(
+        supplied_password.encode("utf-8"),
+        settings.auth_password.encode("utf-8"),
+    )
+    return bool(separator) & username_matches & password_matches
+
+
+def _request_origin_matches(request: Request) -> bool:
+    origin = request.headers.get("origin")
+    if not origin:
+        return True
+    try:
+        parsed_origin = urlsplit(origin)
+        origin_port = parsed_origin.port or (443 if parsed_origin.scheme == "https" else 80)
+        request_port = request.url.port or (443 if request.url.scheme == "https" else 80)
+        return (
+            parsed_origin.scheme == request.url.scheme
+            and parsed_origin.hostname == request.url.hostname
+            and origin_port == request_port
+            and parsed_origin.username is None
+            and parsed_origin.password is None
+        )
+    except ValueError:
+        return False
+
+
+def _request_server_is_loopback(request: Request) -> bool:
+    server = request.scope.get("server")
+    return bool(server) and _is_loopback_host(str(server[0]))
+
+
+@app.middleware("http")
+async def protect_application(request: Request, call_next):
+    response = None
+    if request.url.path != "/healthz":
+        if not _authentication_is_configured():
+            response = JSONResponse(
+                {"detail": "APP_AUTH_PASSWORD doit contenir au moins 16 caractères lorsqu’il est défini."},
+                status_code=503,
+            )
+        elif not settings.auth_password and not _request_server_is_loopback(request):
+            response = JSONResponse(
+                {"detail": "Sans APP_AUTH_PASSWORD, liez l’API à une adresse loopback."},
+                status_code=503,
+            )
+        elif settings.auth_password and not _basic_auth_matches(request.headers.get("authorization")):
+            response = JSONResponse(
+                {"detail": "Authentification requise."},
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="DockWatch", charset="UTF-8"'},
+            )
+
+        if response is None and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            fetch_site = request.headers.get("sec-fetch-site", "").lower()
+            if not _request_origin_matches(request) or fetch_site == "cross-site":
+                response = JSONResponse({"detail": "Requête inter-origine refusée."}, status_code=403)
+
+    if response is None:
+        response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+        "form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'"
+    )
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse(settings.static_dir / "index.html")
+
+
+@app.get("/healthz", include_in_schema=False)
+def readiness(request: Request) -> JSONResponse:
+    if not _authentication_is_configured() or (
+        not settings.auth_password and not _request_server_is_loopback(request)
+    ):
+        return JSONResponse({"status": "misconfigured"}, status_code=503)
+    return JSONResponse({"status": "ok"})
 
 
 @app.get("/api/health", tags=["Santé"])
@@ -228,6 +344,11 @@ def health() -> dict[str, object]:
             "user_initiated": True,
             "host_binding": "127.0.0.1",
         },
+        "container_controls": {
+            "enabled": settings.app_mode != "simulated",
+            "user_initiated": True,
+            "operations": ["restart", "health_diagnostics"],
+        },
         "docker_hub_publish": {
             "enabled": settings.app_mode != "simulated" and _is_loopback_bind_host(),
             "user_initiated": True,
@@ -238,7 +359,7 @@ def health() -> dict[str, object]:
             "provider": provider if provider in {"none", "openrouter"} else "none",
             "status": ("ready" if key_present else "missing_key") if provider == "openrouter" else "deterministic",
         },
-        "auto_remediation": {"enabled": False, "reason": "Les agents restent en lecture seule; seul un déploiement explicite de l’utilisateur est autorisé."},
+        "auto_remediation": {"enabled": False, "reason": "Les agents restent en lecture seule; les actions Docker exigent une demande explicite dans l’interface."},
         "agents": {"status": "ready" if not _missing_agent_node_packages() else "missing_dependency"},
         "discord": discord_notifier.health(),
     }
@@ -252,6 +373,37 @@ def containers() -> dict[str, object]:
         "error": None if settings.app_mode == "simulated" else _safe_docker_error(),
         "containers": monitor.containers,
     }
+
+
+@app.get("/api/containers/{container_id}/diagnostics", tags=["Docker"])
+async def container_diagnostics(container_id: str) -> dict[str, Any]:
+    if settings.app_mode == "simulated":
+        raise HTTPException(status_code=409, detail="Les diagnostics Docker sont indisponibles en mode simulation.")
+    try:
+        return await asyncio.to_thread(diagnose_container_health, container_id)
+    except ContainerIdentifierError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except ContainerNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ContainerControlError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post("/api/containers/{container_id}/restart", tags=["Docker"])
+async def restart_container(container_id: str) -> dict[str, Any]:
+    if settings.app_mode == "simulated":
+        raise HTTPException(status_code=409, detail="La relance Docker est désactivée en mode simulation.")
+    try:
+        result = await asyncio.to_thread(restart_docker_container, container_id)
+    except ContainerIdentifierError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except ContainerNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ContainerControlError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    await monitor.refresh()
+    publish({"type": "container_restarted", "data": result})
+    return result
 
 
 @app.post("/api/containers/deploy", tags=["Docker"])
@@ -571,15 +723,35 @@ def delete_agent_profile(profile_name: str) -> dict[str, Any]:
     return _public_agent_config()
 
 
+def _safe_agent_tool_arguments(arguments: Any) -> str:
+    if not isinstance(arguments, dict):
+        return ""
+    safe_arguments: dict[str, str | int] = {}
+    container_id = arguments.get("container_id")
+    if isinstance(container_id, str) and 12 <= len(container_id) <= 64 and all(
+        character in "0123456789abcdefABCDEF" for character in container_id
+    ):
+        safe_arguments["container_id"] = container_id.lower()
+    tail = arguments.get("tail")
+    if isinstance(tail, int) and not isinstance(tail, bool) and 1 <= tail <= 200:
+        safe_arguments["tail"] = tail
+    return json.dumps(safe_arguments, ensure_ascii=False) if safe_arguments else ""
+
+
 def _append_agent_event(run: dict[str, Any], event: dict[str, Any]) -> None:
     safe_event: dict[str, Any] = {"at": now_utc(), "type": event.get("type", "event")}
-    for key in ("agent", "status", "model", "tool", "error"):
+    for key in ("agent", "status", "model", "tool", "error", "stage", "operation", "decision", "hook", "mcp_tool", "reason"):
         value = event.get(key)
         if value is not None:
             safe_event[key] = redact_secrets(str(value))[:500]
+    for key in ("duration_ms", "tool_count", "call_id"):
+        value = event.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            safe_event[key] = value
     if "args" in event:
-        serialized = json.dumps(event["args"], ensure_ascii=False)
-        safe_event["args"] = redact_secrets(serialized)[:1000]
+        safe_arguments = _safe_agent_tool_arguments(event["args"])
+        if safe_arguments:
+            safe_event["args"] = safe_arguments
     run["events"].append(safe_event)
     if len(run["events"]) > 300:
         del run["events"][:-300]
@@ -593,6 +765,7 @@ async def _execute_agent_run(
     history: list[dict[str, str]] | None = None,
 ) -> None:
     run = agent_runs[run_id]
+    run["status"] = "running"
     child_env = {
         key: value
         for key, value in os.environ.items()
@@ -682,15 +855,15 @@ async def ask_agents(request: AgentQuestionInput) -> dict[str, str]:
     question = request.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="La question ne peut pas être vide.")
-    if contains_secret(question):
+    if contains_private_information(question) or any(
+        contains_private_information(message.content) for message in request.history
+    ):
         raise HTTPException(
             status_code=422,
-            detail="Question refusée : elle semble contenir une clé ou un secret. Supprimez cette valeur avant de réessayer.",
-        )
-    if any(contains_secret(message.content) for message in request.history):
-        raise HTTPException(
-            status_code=422,
-            detail="Historique refusé : il semble contenir une clé ou un secret. Supprimez cette valeur avant de réessayer.",
+            detail=(
+                "Contenu refusé : le message ou son historique semble contenir un secret ou une donnée personnelle. "
+                "Supprimez cette valeur avant de réessayer."
+            ),
         )
     missing_packages = _missing_agent_node_packages()
     if missing_packages:
@@ -710,12 +883,18 @@ async def ask_agents(request: AgentQuestionInput) -> dict[str, str]:
         )
     run_id = str(uuid4())
     history = [message.model_dump() for message in request.history]
+    workflow = "direct_specialist" if request.role == "specialist" else "specialist_then_orchestrator"
     run = {
         "id": run_id,
         "status": "queued",
         "role": request.role,
         "question": question,
-        "events": [],
+        "events": [{
+            "at": now_utc(),
+            "type": "workflow_stage",
+            "stage": workflow,
+            "status": "queued",
+        }],
         "answer": None,
         "created_at": now_utc(),
     }

@@ -6,6 +6,8 @@ services:
     environment:
       APP_HOST: "0.0.0.0"
       APP_PORT: "8000"
+      APP_AUTH_USERNAME: "${APP_AUTH_USERNAME:-dockwatch}"
+      APP_AUTH_PASSWORD: "${APP_AUTH_PASSWORD:-}"
       DATABASE_URL: "sqlite:////data/app.db"
       DOCKER_HOST: "unix:///var/run/docker.sock"
       DOCKER_POLL_INTERVAL_SECONDS: "5"
@@ -17,7 +19,7 @@ services:
       - demo-web
       - demo-crash
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
       interval: 15s
       timeout: 5s
       retries: 5

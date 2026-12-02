@@ -7,3 +7,11 @@ node_modules
 .env
 .env.*
 !.env.example
+dist
+tests
+docs
+*.zip
+app/static/agent-avatars.js
+*.db
+*.sqlite
+*.sqlite3

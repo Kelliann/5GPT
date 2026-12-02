@@ -13,6 +13,8 @@ from httpx import ASGITransport, AsyncClient
 from app import docker_hub_publish
 from app import main
 
+_TEST_AUTH = ("dockwatch-test", "test-password-for-dockwatch-only")
+
 
 def project_archive(files: dict[str, str]) -> bytes:
     content = io.BytesIO()
@@ -150,6 +152,7 @@ class DockerHubPublishApiTests(unittest.IsolatedAsyncioTestCase):
         async with AsyncClient(
             transport=ASGITransport(app=main.app),
             base_url="http://127.0.0.1",
+            auth=_TEST_AUTH,
         ) as client:
             return await client.post(
                 "/api/docker/publish",
@@ -167,7 +170,12 @@ class DockerHubPublishApiTests(unittest.IsolatedAsyncioTestCase):
             "tag": "latest",
             "access_token": "synthetic-access-token",
         }
-        with patch.object(main, "settings", SimpleNamespace(app_mode="real", host="127.0.0.1")):
+        with patch.object(main, "settings", SimpleNamespace(
+            auth_username=_TEST_AUTH[0],
+            auth_password=_TEST_AUTH[1],
+            app_mode="real",
+            host="127.0.0.1",
+        )):
             response = await self._publish(form)
 
         self.assertEqual(response.status_code, 422)
@@ -190,7 +198,12 @@ class DockerHubPublishApiTests(unittest.IsolatedAsyncioTestCase):
             "confirmed": "true",
         }
         with (
-            patch.object(main, "settings", SimpleNamespace(app_mode="real", host="127.0.0.1")),
+            patch.object(main, "settings", SimpleNamespace(
+                auth_username=_TEST_AUTH[0],
+                auth_password=_TEST_AUTH[1],
+                app_mode="real",
+                host="127.0.0.1",
+            )),
             patch.object(main, "publish_docker_hub_project", return_value=result) as publish,
         ):
             response = await self._publish(form)
@@ -210,11 +223,21 @@ class DockerHubPublishApiTests(unittest.IsolatedAsyncioTestCase):
             "access_token": "synthetic-access-token",
             "confirmed": "true",
         }
-        with patch.object(main, "settings", SimpleNamespace(app_mode="real", host="0.0.0.0")):
+        with patch.object(main, "settings", SimpleNamespace(
+            auth_username=_TEST_AUTH[0],
+            auth_password=_TEST_AUTH[1],
+            app_mode="real",
+            host="0.0.0.0",
+        )):
             response = await self._publish(form)
         self.assertEqual(response.status_code, 403)
 
-        with patch.object(main, "settings", SimpleNamespace(app_mode="real", host="127.0.0.1")):
+        with patch.object(main, "settings", SimpleNamespace(
+            auth_username=_TEST_AUTH[0],
+            auth_password=_TEST_AUTH[1],
+            app_mode="real",
+            host="127.0.0.1",
+        )):
             response = await self._publish(form, origin="http://attacker.example")
         self.assertEqual(response.status_code, 403)
 
